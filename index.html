@@ -5,86 +5,141 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>伯利恒之夜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 温暖、庄重的圣诞夜，像一套做工精致的桌游
-   IDEA: 每部手机是一张会发光的身份卷轴，主持台是全场的星空地图
-   PICTURE: 伯利恒小城剪影与大星；路程条是通往马槽的路
-   COLOUR and TYPE: 酒红夜色为主，深梅为辅，星光淡金点睛；Noto Serif SC + Noto Sans SC
-   LAYOUT: 顶部状态栏（房间、章节、倒数），中间是当下要做的事，底部是身份与排行 */
-:root{color-scheme:light dark;
- --bg:light-dark(#fbf7f4,#2a0811);--ink:light-dark(#2b1016,#fbeff0);
- --wine:#4a0d1c;--plum:light-dark(#efe2e6,#3d1220);--star:#ffe9a8;--line:light-dark(#e3d3d8,#5b2232);
- --mute:light-dark(#6d4b53,#d8b9c0);--btn:light-dark(#7a1530,#ffe9a8);--btnink:light-dark(#fff,#2a0811);--card:light-dark(#fff,#350c18);
- --ok:light-dark(#1e6b3a,#9be0b0);--bad:light-dark(#b3261e,#ffb4a8)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: 电影感、华丽而圣洁的圣诞夜，像高端二次元手游的界面
+   IDEA: 每部手机是一张烫金角色卡；整个画面是一幅铺满的伯利恒夜景
+   PICTURE: 全屏背景插画（img/bg-*.png），没有图时用 CSS 夜空、星光与光柱
+   COLOUR and TYPE: 深酒红夜色、香槟金、深松绿、象牙白；思源宋体 + Cinzel + 思源黑体
+   LAYOUT: 毛玻璃顶栏与底栏，中间一列毛玻璃面板，卡牌居中 */
+:root{color-scheme:dark;--night:#16040a;--wine:#3a0a16;--pine:#0f2a22;--gold:#d9b77a;--gold2:#f6e2b0;--ivory:#f7f0e4;--mute:#d4c0b6;
+ --edge:rgba(246,226,176,.26);--ok:#a8e6b8;--bad:#ffab9e;--serif:"Noto Serif SC","Songti SC",serif;--latin:"Cinzel","Noto Serif SC",serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Noto Serif SC",serif;line-height:1.2;text-wrap:balance;margin:0 0 .4em}
-h1{font-size:clamp(34px,6vw,52px);font-weight:900}h2{font-size:clamp(24px,3.6vw,32px)}h3{font-size:19px}
-p{margin:.4em 0}
-.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,14px)}
-.hero{background:var(--wine);color:#fbeff0}
-.hero .wrap{padding-top:28px}
-.hero p{color:#e9cdd3}
-.sky{width:100%;height:auto;display:block}
-.twinkle{transform-origin:500px 70px;animation:tw 4s ease-in-out infinite}
-@keyframes tw{50%{opacity:.55;transform:scale(.9)}}
-@media(prefers-reduced-motion:reduce){.twinkle,.bigstar{animation:none}}
-.bar{position:sticky;top:0;z-index:5;background:var(--wine);color:#fbeff0}
-.bar .wrap{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding-block:10px}
-.bar b{color:var(--star)}.bar .cd{margin-inline-start:auto;font:700 22px "Noto Serif SC",serif;color:var(--star);white-space:nowrap}
-main{padding:20px 0 48px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--btn);color:var(--btnink);font:700 16px "Noto Sans SC",sans-serif;cursor:pointer;text-decoration:none}
-.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
-.btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+html{background:var(--night)}
+body{margin:0;color:var(--ivory);font:16px/1.75 "Noto Sans SC","PingFang SC",system-ui,sans-serif;letter-spacing:.02em;overflow-x:clip;min-height:100vh;-webkit-font-smoothing:antialiased}
+.bgimg{position:fixed;inset:0;z-index:-3;background:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(255,226,160,.28),transparent 70%),radial-gradient(ellipse 80% 50% at 15% 100%,rgba(15,42,34,.95),transparent 70%),radial-gradient(ellipse 70% 50% at 90% 85%,rgba(92,18,36,.8),transparent 70%),linear-gradient(180deg,#0f0208 0%,#2a0711 55%,#12030a 100%);background-size:cover;background-position:center}
+.bgimg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,3,9,.25) 0%,rgba(16,3,9,.55) 35%,rgba(16,3,9,.82) 100%)}
+.glow{position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse 40% 30% at 50% 4%,rgba(255,236,180,.55),transparent 70%),linear-gradient(180deg,rgba(255,236,180,.12),transparent 40%);opacity:var(--g,.2);transition:opacity 2s}
+.stars{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.7;background-image:radial-gradient(1.3px 1.3px at 8% 12%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 22% 30%,#fff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 37% 8%,#ffe9b0 50%,transparent 51%),radial-gradient(1px 1px at 63% 18%,#fff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 78% 6%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 90% 26%,#ffe9b0 50%,transparent 51%),radial-gradient(1.2px 1.2px at 52% 34%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 14% 44%,#fff 50%,transparent 51%);animation:tw 6s ease-in-out infinite}
+@keyframes tw{50%{opacity:.4}}
+@media(prefers-reduced-motion:reduce){.stars,.bigstar,.cstar{animation:none!important}.flip-in{transition:none!important}}
+h1,h2,h3{font-family:var(--serif);line-height:1.2;text-wrap:balance;margin:0 0 .4em;letter-spacing:.04em}
+h1{font-size:clamp(40px,10vw,64px);font-weight:900}
+h2{font-size:clamp(24px,5vw,32px);font-weight:900}h3{font-size:19px;font-weight:600;color:var(--gold2)}
+.goldtext{background:linear-gradient(180deg,#fff4d6 0%,#f0d08c 45%,#b98a3e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 12px rgba(240,200,120,.35))}
+.latin{font-family:var(--latin);letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-size:13px;font-weight:700}
+p{margin:.45em 0}b{color:var(--gold2)}
+a{color:var(--gold2)}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(4vw,16px)}
+.hero{text-align:center;padding:clamp(48px,12vh,110px) 0 18px}
+.hero p{color:var(--mute);max-width:30em;margin:.6em auto 0}
+.hero .cstar{width:64px;height:64px;margin:0 auto 10px;display:block;animation:tw 4s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(255,230,160,.9))}
+.bar{position:sticky;top:0;z-index:20;background:rgba(22,4,10,.55);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border-bottom:1px solid var(--edge)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding-block:10px}
+.bar .cd{margin-inline-start:auto;font:700 24px var(--latin);color:var(--gold2);white-space:nowrap;letter-spacing:.06em}
+main{padding:22px 0 110px}
+/* 毛玻璃按钮 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:16px;cursor:pointer;text-decoration:none;font:700 16px "Noto Sans SC",sans-serif;letter-spacing:.06em;
+ color:#2a0711;background:linear-gradient(180deg,rgba(255,240,205,.96),rgba(214,172,98,.92));border:1px solid rgba(255,244,214,.9);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 6px rgba(120,70,20,.25),0 10px 28px rgba(0,0,0,.4),0 0 24px rgba(240,200,120,.18);transition:transform .15s,filter .15s}
+.btn.ghost{color:var(--ivory);background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.2),0 8px 22px rgba(0,0,0,.35)}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.97)}
+.btn.sm{min-height:40px;padding:0 14px;font-size:14px;border-radius:12px}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
-.btn:focus-visible,input:focus-visible,select:focus-visible,.opt:focus-visible{outline:3px solid #d89aa8;outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
-label{display:grid;gap:4px;font-weight:500}
-input,select{font:16px "Noto Sans SC",sans-serif;min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
-.code-in{text-transform:uppercase;letter-spacing:.12em;width:8em}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
-.card.hi{border:2px solid var(--btn)}
-.card h3{margin-bottom:4px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.opt:focus-visible,.vcard:focus-visible,.dock button:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{display:grid;gap:6px;font-weight:500;color:var(--mute);font-size:14px}
+input,select{font:16px "Noto Sans SC",sans-serif;min-height:50px;padding:0 16px;border-radius:14px;border:1px solid var(--edge);background:rgba(10,2,6,.35);color:var(--ivory);max-width:100%;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+input::placeholder{color:rgba(212,192,182,.5)}
+select option{background:#2a0711;color:var(--ivory)}
+.code-in{text-transform:uppercase;letter-spacing:.3em;width:8em;font-family:var(--latin);font-weight:700}
+/* 毛玻璃面板 */
+.card{background:linear-gradient(180deg,rgba(60,12,24,.5),rgba(24,5,12,.5));border:1px solid var(--edge);border-radius:24px;padding:20px 22px;margin:16px 0;backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 24px 48px rgba(0,0,0,.35)}
+.card.hi{border-color:rgba(246,226,176,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 1px rgba(246,226,176,.15),0 24px 48px rgba(0,0,0,.4),0 0 40px rgba(240,200,120,.12)}
+summary{cursor:pointer;min-height:28px;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";float:right;color:var(--gold)}details[open] summary::after{content:"－"}
 .note{color:var(--mute);font-size:14px}
 .err{color:var(--bad);font-weight:500;min-height:1.5em}
 .okt{color:var(--ok);font-weight:700}
-.pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--plum);color:var(--mute);font-weight:500}
-.verse{border-inline-start:3px solid var(--star);padding:2px 0 2px 14px;margin:10px 0;font-family:"Noto Serif SC",serif}
-.verse small{display:block;font-family:"Noto Sans SC";color:var(--mute);font-size:13px}
-.idcard{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--card);margin:14px 0}
-.idcard .top{background:var(--wine);color:#fbeff0;padding:18px 20px;text-align:center}
-.idcard .top .t{color:var(--star);font-weight:700}
-.idcard .top h2{font-size:clamp(30px,7vw,42px);margin:.1em 0}
-.idcard .body{padding:16px 20px}
-.opts{display:grid;gap:8px;margin:10px 0}
-.opt{display:block;width:100%;text-align:start;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:16px/1.5 "Noto Sans SC",sans-serif;cursor:pointer;min-height:48px}
-.opt[aria-pressed=true]{border-color:var(--btn);background:var(--plum);font-weight:700}
-.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
-.vcard{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--card);text-align:start;font:15px/1.55 "Noto Serif SC",serif;color:var(--ink);cursor:pointer;min-height:96px}
-.vcard small{display:block;font:500 13px "Noto Sans SC";color:var(--mute);margin-top:6px}
-.vcard[aria-pressed=true]{border:2.5px solid var(--btn);background:var(--plum)}
-.teams{display:grid;gap:10px}
-.trow{display:grid;grid-template-columns:8.5em 1fr 3em;gap:10px;align-items:center}
-.track{height:14px;border-radius:99px;background:var(--plum);overflow:hidden}
-.track i{display:block;height:100%;background:linear-gradient(90deg,#b8862f,var(--star));border-radius:99px}
-.trow .n{text-align:end;font-weight:700;font-variant-numeric:tabular-nums}
-table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:500}
-.banner{background:var(--bad);color:#fff;border-radius:14px;padding:14px 16px;margin:14px 0}
-.banner b{color:#fff}
-.demo{background:var(--plum);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--mute);margin:12px 0}
-.codebig{font:900 clamp(40px,10vw,64px) "Noto Serif SC",serif;letter-spacing:.12em;color:var(--btn)}
-.qr{background:#fff;padding:10px;border-radius:12px;display:inline-block}
+.pill{display:inline-block;font:500 13px "Noto Sans SC";padding:2px 12px;border-radius:99px;background:rgba(246,226,176,.12);border:1px solid var(--edge);color:var(--gold2);vertical-align:middle}
+.verse{border-inline-start:2px solid var(--gold);padding:4px 0 4px 16px;margin:12px 0;font-family:var(--serif);font-size:17px;color:var(--ivory)}
+.verse small{display:block;font:500 13px "Noto Sans SC";color:var(--gold);margin-top:4px;letter-spacing:.08em}
+.opts{display:grid;gap:10px;margin:12px 0}
+.opt,.vcard{display:block;width:100%;text-align:start;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.22);color:var(--ivory);cursor:pointer;min-height:52px;
+ background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);font:16px/1.6 "Noto Sans SC",sans-serif;transition:transform .2s,border-color .2s}
+.opt[aria-pressed=true],.vcard[aria-pressed=true]{border-color:var(--gold2);background:linear-gradient(180deg,rgba(246,226,176,.28),rgba(246,226,176,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 24px rgba(240,200,120,.3)}
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.vcard{font:16px/1.65 var(--serif);min-height:150px;border-radius:18px;position:relative;padding:18px 16px 40px;border-color:rgba(246,226,176,.35)}
+.vcard::before{content:"";position:absolute;inset:6px;border:1px solid rgba(246,226,176,.25);border-radius:13px;pointer-events:none}
+.vcard small{position:absolute;left:16px;bottom:12px;font:700 12px var(--latin);letter-spacing:.08em;color:var(--gold)}
+.vcard[aria-pressed=true]{transform:translateY(-6px)}
+/* 赛道 */
+.teams{display:grid;gap:14px}
+.trow{display:grid;grid-template-columns:7.5em 1fr 2.6em;gap:12px;align-items:center}
+.track{position:relative;height:30px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,rgba(185,138,62,.35),rgba(246,226,176,.75))}
+.track .em{position:absolute;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff3d0,#c99a4e);color:#3a0a16;box-shadow:0 0 16px rgba(240,200,120,.6);transition:left 1s cubic-bezier(.2,.7,.2,1)}
+.track .em svg{width:20px;height:20px}
+.track .goal{position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:22px;height:22px;color:var(--gold2);opacity:.8}
+.trow .n{text-align:end;font:700 20px var(--latin);color:var(--gold2)}
+.trow .tn{display:flex;gap:6px;align-items:center;font-size:14px}
+.ico{display:inline-grid;place-items:center;width:22px;height:22px;color:var(--gold2)}.ico svg{width:100%;height:100%}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:start;padding:10px 6px;border-bottom:1px solid rgba(246,226,176,.14);vertical-align:top}th{color:var(--gold);font-weight:500;font-size:13px}
+.banner{background:linear-gradient(180deg,rgba(150,28,40,.75),rgba(90,12,24,.75));border:1px solid rgba(255,171,158,.5);color:#fff;border-radius:20px;padding:16px 18px;margin:16px 0;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.demo{background:rgba(246,226,176,.08);border:1px dashed var(--edge);border-radius:14px;padding:10px 14px;font-size:13px;color:var(--mute);margin:12px 0}
+.codebig{font:700 clamp(44px,11vw,72px) var(--latin);letter-spacing:.18em}
+.qr{background:#fff;padding:10px;border-radius:14px;display:inline-block}
 .qr img,.qr canvas{display:block;width:160px;height:160px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
-.starmode{position:fixed;inset:0;z-index:50;background:#12030a;display:grid;place-items:center;color:var(--star)}
-.bigstar{width:min(70vw,420px);animation:tw 3s ease-in-out infinite;transform-origin:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
 .hide{display:none!important}
-@media(max-width:600px){.trow{grid-template-columns:6.5em 1fr 2.5em}table{font-size:13px}}
+/* 身份卡牌 */
+.flip{width:min(84vw,360px);aspect-ratio:2/3;margin:18px auto 8px;perspective:1400px;cursor:pointer}
+.flip-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.2,.75,.25,1)}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:22px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 34px 70px rgba(0,0,0,.6),0 0 0 1px rgba(246,226,176,.55),0 0 50px rgba(240,200,120,.15)}
+.front{transform:rotateY(180deg)}
+.back{background:radial-gradient(circle at 50% 45%,#6b1a2c,#2a0711 70%)}
+.face>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.back .cbf{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:16px;color:var(--gold2)}
+.back .cbf svg{width:46%;filter:drop-shadow(0 0 20px rgba(255,230,160,.7))}
+.back .tap{position:absolute;bottom:26px;left:0;right:0;text-align:center;font:700 13px var(--latin);letter-spacing:.3em;color:var(--gold2)}
+.art{position:absolute;inset:0;display:grid;place-items:center}
+.art .ph{display:block;width:46%;color:rgba(246,226,176,.35)}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.frame{position:absolute;inset:9px;border:1.5px solid rgba(246,226,176,.85);border-radius:15px;pointer-events:none;box-shadow:inset 0 0 0 5px rgba(0,0,0,0),inset 0 0 0 6px rgba(246,226,176,.3)}
+.orn{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:var(--gold2)}
+.fno{position:absolute;top:26px;left:30px;font:700 13px var(--latin);letter-spacing:.2em;color:var(--gold2);text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.ftm{position:absolute;top:16px;right:18px;display:flex;align-items:center;gap:6px;padding:4px 12px 4px 8px;border-radius:99px;font-size:12px;color:var(--ivory);background:rgba(20,4,10,.5);border:1px solid var(--edge);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.ftm svg{width:16px;height:16px;color:var(--gold2)}
+.fnm{position:absolute;left:0;right:0;bottom:0;padding:90px 22px 30px;text-align:center;background:linear-gradient(180deg,transparent,rgba(16,3,9,.78) 45%,rgba(16,3,9,.95))}
+.fnm h2{font-size:clamp(30px,8vw,40px);margin:0}
+.fnm p{font-size:14px;color:var(--mute);margin:.3em 0 0}
+.fnm .rule{width:60%;height:1px;margin:10px auto;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+/* 章节开场 */
+.chap{position:fixed;inset:0;z-index:60;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 30%,rgba(90,20,36,.96),rgba(12,2,6,.99) 70%);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);animation:fadein 1.2s ease}
+.chap h1{font-size:clamp(64px,18vw,120px);margin:.1em 0}
+.chap .verse{max-width:28em;margin:18px auto;text-align:start}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+/* 底部导航 */
+.dock{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:flex;gap:4px;padding:6px;border-radius:22px;background:rgba(30,6,14,.55);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 16px 40px rgba(0,0,0,.5)}
+.dock button{min-width:76px;min-height:48px;border:0;border-radius:16px;background:transparent;color:var(--ivory);font:500 14px "Noto Sans SC";display:grid;place-items:center;gap:0;cursor:pointer;padding:4px 10px}
+.dock button svg{width:20px;height:20px;color:var(--gold2)}
+.dock button:active{background:rgba(255,255,255,.12)}
+/* 星星模式 */
+.starmode{position:fixed;inset:0;z-index:70;background:radial-gradient(circle,#3a0a16,#0a0104 70%);display:grid;place-items:center;color:var(--gold2)}
+.bigstar{display:block;width:min(70vw,420px);animation:tw 3s ease-in-out infinite;filter:drop-shadow(0 0 40px rgba(255,230,160,.9))}
+/* 大屏模式 */
+.big{min-height:100vh;display:grid;align-content:center;gap:24px;padding:4vh 5vw;text-align:center}
+.big .cdbig{font:700 clamp(64px,12vw,160px) var(--latin);color:var(--gold2);line-height:1}
+.big .teams{max-width:1100px;margin:0 auto;width:100%;text-align:start}
+.big .trow{grid-template-columns:11em 1fr 3em}.big .trow .tn{font-size:20px}.big .track{height:44px}.big .track .em{width:52px;height:52px;margin:-26px 0 0 -26px}.big .track .em svg{width:30px;height:30px}
+@media(max-width:600px){.trow{grid-template-columns:6.5em 1fr 2.2em}table{font-size:13px}.card{padding:18px 16px}}
+
 </style>
 </head>
 <body>
+<div class="bgimg" id="bgimg"></div><div class="glow" id="glow"></div><div class="stars"></div>
 <div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -99,7 +154,8 @@ const FIREBASE_SETTINGS = {
   messagingSenderId: "296816591036",
   appId: "1:296816591036:web:b24f4963b77f6e86e950b9"
 };
-const FIREBASE_CONFIG = FIREBASE_SETTINGS.databaseURL ? FIREBASE_SETTINGS : null;
+const ONLINE = /github\.io$|web\.app$|firebaseapp\.com$/.test(location.hostname) && !/[?&]demo/.test(location.search); // 正式网址才联网；网址加 ?demo 可用本机演示模式
+const FIREBASE_CONFIG = FIREBASE_SETTINGS.databaseURL && ONLINE ? FIREBASE_SETTINGS : null;
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -256,27 +312,66 @@ const rm=()=>room;
 const phase=()=>room?(room.ch===0?'lobby':room.ch>5?'finale':room.ph):null;
 
 /* ===== 画面 ===== */
-const SKY=`<svg class="sky" viewBox="0 0 1000 200" role="img" aria-label="伯利恒小城剪影与明亮的星"><defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs><circle cx="500" cy="60" r="80" fill="url(#g)"/><g class="twinkle"><path d="M500 18 L508 52 L542 60 L508 68 L500 102 L492 68 L458 60 L492 52Z" fill="#fff6d6"/></g><path d="M0 160 Q250 130 500 155 T1000 150 V200 H0Z" fill="#1b050b"/><g fill="#1b050b"><rect x="120" y="120" width="60" height="50"/><rect x="185" y="104" width="45" height="66"/><path d="M180 104 h55 l-27 -22z"/><rect x="240" y="128" width="70" height="42"/><circle cx="275" cy="128" r="20"/><rect x="640" y="126" width="60" height="44"/><rect x="705" y="110" width="40" height="60"/><circle cx="725" cy="110" r="16"/><rect x="750" y="130" width="70" height="40"/></g><g fill="#ffe9a8" opacity=".8"><rect x="140" y="134" width="8" height="10"/><rect x="200" y="120" width="7" height="10"/><rect x="720" y="130" width="8" height="10"/></g></svg>`;
-const DEMO=()=>FIREBASE_CONFIG?'':`<div class="demo">演示模式：还没接上 Firebase，只有同一部设备、同一个浏览器里的画面会同步。接上后，所有手机都会实时同步。</div>`;
+/* ===== 视觉素材 ===== */
+const IMG='img/';
+const EM={
+ mj:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l1.1 2.4 2.6.3-1.9 1.7.5 2.6L12 7.2 9.7 8.5l.5-2.6-1.9-1.7 2.6-.3z"/><path d="M3.5 22v-8.5L12 9l8.5 4.5V22H14v-5h-4v5z"/></svg>',
+ sh:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 22V7.5a4.5 4.5 0 0 1 9 0V9h-2V7.5a2.5 2.5 0 0 0-5 0V22z"/><circle cx="16" cy="16.5" r="3"/><circle cx="19.5" cy="15.5" r="2.6"/><circle cx="18" cy="13.5" r="2.4"/><rect x="15" y="18.5" width="1.4" height="3.5" rx=".6"/><rect x="19" y="18" width="1.4" height="4" rx=".6"/></svg>',
+ mg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1l1.4 3.2 3.4.4-2.5 2.3.7 3.4L12 8.6l-3 1.7.7-3.4-2.5-2.3 3.4-.4z"/><rect x="4" y="12" width="16" height="3.4" rx="1"/><path d="M5.5 16.4h5.6V22H5.5zM12.9 16.4h5.6V22h-5.6z"/></svg>',
+ an:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.4 9C9.6 5 5 2.6 1.5 3.4c.6 5.2 4.3 9.3 9.9 10.4zM12.6 9c1.8-4 6.4-6.4 9.9-5.6-.6 5.2-4.3 9.3-9.9 10.4z"/><circle cx="12" cy="18" r="3.2"/></svg>',
+ hc:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 8l4.5 4.2L12 4.5l5 7.7L21.5 8l-2.2 11H4.7z"/><rect x="4.7" y="20" width="14.6" height="2" rx=".6"/></svg>'
+};
+const STAR='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2 L58 40 L98 50 L58 60 L50 98 L42 60 L2 50 L42 40Z" fill="currentColor"/><path d="M50 22 L54 46 L78 50 L54 54 L50 78 L46 54 L22 50 L46 46Z" fill="#fff8e6" opacity=".7"/></svg>';
+const ICO={task:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 5.6 6.1.5-4.6 4 1.4 5.9L12 15l-5.3 3 1.4-5.9-4.6-4 6.1-.5z"/></svg>',
+ card:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5" opacity=".35"/><rect x="7" y="4.5" width="10" height="15" rx="1.5"/></svg>',
+ rank:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="12" width="5" height="9" rx="1"/><rect x="9.5" y="6" width="5" height="15" rx="1"/><rect x="16" y="9" width="5" height="12" rx="1"/></svg>'};
+const ORN='<svg class="orn" viewBox="0 0 200 300" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".9" opacity=".9"><path d="M14 40 V20 Q14 14 20 14 H40"/><path d="M186 40 V20 Q186 14 180 14 H160"/><path d="M14 260 V280 Q14 286 20 286 H40"/><path d="M186 260 V280 Q186 286 180 286 H160"/></g><g fill="currentColor"><circle cx="18" cy="18" r="1.6"/><circle cx="182" cy="18" r="1.6"/><circle cx="18" cy="282" r="1.6"/><circle cx="182" cy="282" r="1.6"/><path d="M100 278 l3 3 -3 3 -3 -3z"/></g></svg>';
+const TEAMBG={mj:'radial-gradient(circle at 50% 35%,#7a2034,#2a0711 75%)',sh:'radial-gradient(circle at 50% 35%,#2c5a43,#0b1d16 75%)',mg:'radial-gradient(circle at 50% 35%,#7a5320,#2a1606 75%)',an:'radial-gradient(circle at 50% 35%,#6e6a8e,#1c1a2e 75%)',hc:'radial-gradient(circle at 50% 35%,#4e2350,#170818 75%)'};
+function artId(id){if(/^sh\d+$/.test(id)&&!ROLES[id])return'sh3';if(/^host\d+$/.test(id))return'host';return id}
+const ROMAN=['','I','II','III','IV','V'];
+const CHV=[null,['在黑暗中行走的百姓看见了大光；住在死荫之地的人有光照耀他们。','以赛亚书 9:2'],['约瑟也从加利利的拿撒勒城上犹太去，到了大卫的城，名叫伯利恒。','路加福音 2:4'],['就生了头胎的儿子，用布包起来，放在马槽里，因为客店里没有地方。','路加福音 2:7'],['因今天在大卫的城里，为你们生了救主，就是主基督。','路加福音 2:11'],['"以马内利"翻出来就是"神与我们同在"。','马太福音 1:23']];
+
+/* 背景图：有图就铺上，没有就用 CSS 夜空 */
+const bgCache={};
+function setBg(){const wide=view==='host'||innerWidth>900;const src=IMG+(wide?'bg-landscape.png':'bg-portrait.png');const el=$('#bgimg');if(!el)return;
+ const apply=()=>{el.style.backgroundImage='url("'+src+'")'};
+ if(bgCache[src]===true)apply();else if(bgCache[src]==null){bgCache[src]='loading';const im=new Image();im.onload=()=>{bgCache[src]=true;apply()};im.onerror=()=>{bgCache[src]=false};im.src=src}
+ const g=$('#glow');if(g)g.style.setProperty('--g',room?String(Math.min(1,.18+(room.ch||0)*.16)):'.25');
+}
+
+const DEMO=()=>FIREBASE_CONFIG?'':`<div class="demo">演示模式：还没接上 Firebase，只有同一部设备、同一个浏览器里的画面会同步。</div>`;
 function cd(){if(!room?.end)return'';const s=Math.max(0,Math.round((room.end-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function topbar(){const p=phase();const lab=p==='lobby'?'等待开始':p==='finale'?'尾声':'第'+room.ch+'章 '+CH[room.ch].t+' · '+PH.find(x=>x[0]===p)[1];
- return `<div class="bar"><div class="wrap"><span>房间 <b>${esc(room.code)}</b></span><span>${esc(lab)}</span><span class="cd" id="cd">${cd()}</span></div></div>`}
+ return `<div class="bar"><div class="wrap"><span class="latin">Room ${esc(room.code)}</span><span>${esc(lab)}</span><span class="cd" id="cd">${cd()}</span></div></div>`}
 
-function home(){return `<header class="hero"><div class="wrap"><h1>伯利恒之夜</h1><p>一场 8 到 20 多人的圣诞桌游。四个小队各走一条通往伯利恒的路，解开预言、做出抉择、用经文对决，最后在马槽汇合。</p></div>${SKY}</header>
+function home(){return `<header class="hero"><div class="wrap"><span class="cstar" style="color:#ffe9b0">${STAR}</span><div class="latin">Bethlehem Night · A Christmas Journey</div><h1 class="goldtext">伯利恒之夜</h1><p>一场 8 到 20 多人的圣诞沉浸式桌游。四支队伍各走一条通往伯利恒的路，解开预言、做出抉择、以经文对决，最后在马槽前相遇。</p></div></header>
 <main><div class="wrap">${DEMO()}
-<div class="card"><h2>加入游戏</h2><p>向主持人要<b>房间码</b>和你的<b>号码</b>。</p>
-<form id="joinF" class="row"><label>房间码<input id="jcode" class="code-in" maxlength="4" autocomplete="off" placeholder="ABCD"></label><label>我的号码<input id="jseat" type="number" inputmode="numeric" min="1" max="30" style="width:6em"></label><label>名字（可不填）<input id="jname" maxlength="12" style="width:9em"></label><button class="btn">进入</button></form>
+<div class="card hi"><div class="latin">Join</div><h2>加入游戏</h2><p class="note">向主持人要<b>房间码</b>和你的<b>号码</b>。</p>
+<form id="joinF" class="row"><label>房间码<input id="jcode" class="code-in" maxlength="4" autocomplete="off" placeholder="ABCD"></label><label>我的号码<input id="jseat" type="number" inputmode="numeric" min="1" max="30" style="width:6em"></label><label>名字（可不填）<input id="jname" maxlength="12" style="width:9em"></label><button class="btn">进入伯利恒</button></form>
 <p class="err" id="jerr"></p></div>
-<div class="card"><h2>我是主持人</h2><p>建立房间，选好当天人数，让大家扫码加入。</p><div class="row"><label>人数<input id="hcount" type="number" min="8" max="30" value="12" style="width:6em"></label><button class="btn" id="mkroom" type="button">建立房间</button>${ls.get('bn_host')?`<button class="btn ghost" id="rehost" type="button">回到我的房间 ${esc(ls.get('bn_host'))}</button>`:''}</div><p class="err" id="herr"></p></div>
+<div class="card"><div class="latin">Host</div><h2>我是主持人</h2><p class="note">建立房间，选好当天人数，让大家扫码加入。</p><div class="row"><label>人数<input id="hcount" type="number" min="8" max="30" value="12" style="width:6em"></label><button class="btn" id="mkroom" type="button">建立房间</button>${ls.get('bn_host')?`<button class="btn ghost" id="rehost" type="button">回到房间 ${esc(ls.get('bn_host'))}</button>`:''}</div><p class="err" id="herr"></p></div>
 <details class="card"><summary><b>怎么玩？</b></summary>${RULES}</details>
 </div></main>`}
-const RULES=`<ol><li>主持人建立房间，每人用手机进入，输入房间码和号码，领到自己的角色和小队。</li><li>游戏共五章。每章有四步：<b>剧情</b>（读本队的故事）→ <b>解谜与抉择</b>（解开预言谜题，再做一个剧情选择）→ <b>经文对决</b>（每人出一张最合适的经文卡，大家投票）。</li><li>有些谜题被锁住，要走到别队，请对方用角色身份宣告经文，拿到暗号才能解开。</li><li>解谜得 3 颗星，最先解开再加 1；抉择合乎经文加 1；用提示二扣 1，主持人提示扣 2。经文对决每得一票，个人加 1 颗星。</li><li>14 人以上会有"希律宫廷队"：他们可以对别队使用阻碍卡。被阻碍的队伍可以说"经上记着说"，当场背出一节相关经文来化解，还能加 1 颗星。</li><li>第五章大家走到场地中央的"马槽"汇合，点亮伯利恒之星。</li></ol>`;
+const RULES=`<ol><li>主持人建立房间，每人用手机进入，输入房间码和号码，领到自己的角色和小队。</li><li>游戏共五章。每章有三段：<b>剧情</b>（读本队的故事）、<b>解谜与抉择</b>（解开预言谜题，再做一个剧情选择）、<b>经文对决</b>（每人出一张最合适的经文卡，大家投票）。</li><li>有些谜题被锁住，要走到别队，请对方用角色身份宣告经文，拿到暗号才能解开。</li><li>解谜得 3 颗星，最先解开再加 1；抉择合乎经文加 1；用提示二扣 1，主持人提示扣 2。经文对决每得一票，个人加 1 颗星。</li><li>14 人以上会有"希律宫廷队"：他们可以对别队使用阻碍卡。被阻碍的队伍可以说"经上记着说"，当场背出一节相关经文来化解，还能加 1 颗星。</li><li>第五章大家走到场地中央的"马槽"汇合，点亮伯利恒之星。</li></ol>`;
 
-function myInfo(){const st=seats(room);const s=st[me.seat-1];return s}
-function idcard(s){return `<div class="idcard"><div class="top"><div class="t">${esc(me.seat)} 号 · ${esc(TEAMS[s.t].n)}</div><h2>${esc(s.n)}</h2><div>${esc(s.w)}</div></div><div class="body"><div class="verse">${esc(s.v[0])}<small>${esc(s.v[1])}</small></div><p><b>你的专长：</b>${esc(s.ab)}</p><p class="note">本队营地：${esc(TEAMS[s.t].spot)}（主持人会告诉大家具体位置）</p>${s.t==='an'?`<button class="btn ghost sm" id="starBtn" type="button">切换成星星模式</button>`:''}</div></div>`}
+function myInfo(){const st=seats(room);return st[me.seat-1]}
+const revKey=()=>'bn_rev_'+room.code+'_'+me.seat;
+function tcard(s,forceOpen){const open=forceOpen||ls.get(revKey())==='1';const a=artId(s.id);
+ return `<div class="flip ${open?'on':''}" id="flip" role="button" tabindex="0" aria-label="${open?'你的身份卡':'点一下翻开身份卡'}"><div class="flip-in">
+ <div class="face back"><img src="${IMG}cardback.png" alt="" onerror="this.remove()"><div class="cbf">${STAR}</div><div class="tap">Tap to reveal</div></div>
+ <div class="face front" style="background:${TEAMBG[s.t]}"><div class="art"><span class="ph">${EM[s.t]}</span><img src="${IMG}${a}.png" alt="${esc(s.n)}" onerror="this.remove()"></div>
+  <div class="frame"></div>${ORN}<div class="fno">No.${String(me.seat).padStart(2,'0')}</div><div class="ftm">${EM[s.t]}${esc(TEAMS[s.t].n)}</div>
+  <div class="fnm"><h2 class="goldtext">${esc(s.n)}</h2><div class="rule"></div><p>${esc(s.w)}</p></div></div></div></div>`}
+function cardInfo(s){return `<div class="card"><div class="verse">${esc(s.v[0])}<small>${esc(s.v[1])}</small></div><p><b>你的专长：</b>${esc(s.ab)}</p><p class="note">本队营地：${esc(TEAMS[s.t].spot)}（主持人会告诉大家具体位置）</p>${s.t==='an'?`<button class="btn ghost sm" id="starBtn" type="button">切换成星星模式</button>`:''}</div>`}
+function idcard(s){return tcard(s,true)+cardInfo(s)}
 
 function teamBoard(){const{t}=scores(room);const ts=activeTeams(room);const mx=Math.max(20,...ts.map(k=>t[k]));
- return `<div class="teams">${ts.map(k=>`<div class="trow"><span>${esc(TEAMS[k].n)}</span><div class="track"><i style="width:${Math.max(2,t[k]/mx*100)}%"></i></div><span class="n">${t[k]}</span></div>`).join('')}</div>`}
+ return `<div class="teams">${ts.map(k=>{const pc=Math.max(4,Math.min(96,t[k]/mx*100));return `<div class="trow"><span class="tn"><span class="ico">${EM[k]}</span>${esc(TEAMS[k].n)}</span><div class="track"><i style="width:${pc}%"></i><span class="em" style="left:${pc}%">${EM[k]}</span><span class="goal">${STAR}</span></div><span class="n">${t[k]}</span></div>`}).join('')}</div>`}
+
+function chapOverlay(){if(!room||room.ch<1||room.ch>5||room.ph!=='story')return'';const k='bn_seen_'+room.code+'_'+room.ch+'_'+view;if(ls.get(k))return'';
+ return `<div class="chap" id="chap" role="dialog" aria-label="第${room.ch}章"><div><div class="latin">Chapter ${ROMAN[room.ch]}</div><h1 class="goldtext">${esc(CH[room.ch].t)}</h1><div class="verse">${esc(CHV[room.ch][0])}<small>${esc(CHV[room.ch][1])}</small></div><button class="btn" id="chapGo" type="button">开始</button></div></div>`}
+function dock(){return `<nav class="dock" aria-label="快速切换"><button type="button" data-sc="sec-task">${ICO.task}任务</button><button type="button" data-sc="sec-id">${ICO.card}身份</button><button type="button" data-sc="sec-rank">${ICO.rank}排行</button></nav>`}
+
 function perBoard(n){const{per}=scores(room);const st=seats(room);const list=Object.entries(per).sort((a,b)=>b[1]-a[1]).slice(0,n);
  if(!list.length)return '<p class="note">还没有人得分。</p>';
  return `<table><tr><th>名次</th><th>玩家</th><th>星光</th></tr>${list.map(([s,v],i)=>{const n=+s.slice(1);const nm=room.players?.[s]?.name;return `<tr><td>${i+1}</td><td>${esc(st[n-1]?.n||'')}${nm?' · '+esc(nm):''}</td><td>${v}</td></tr>`}).join('')}</table>`}
@@ -321,28 +416,36 @@ function duelResult(k){const d=room.duel?.[k]||{};const cnt={};Object.values(d.v
  return rows.length?`<table><tr><th>经文</th><th>出牌人</th><th>得票</th></tr>${rows.map(([s,i])=>`<tr><td>${esc(CARDS[i][0])} <span class="note">${esc(CARDS[i][1])}</span></td><td>${esc(st[+s.slice(1)-1]?.n||'')}${room.players?.[s]?.name?' · '+esc(room.players[s].name):''}</td><td>${cnt[s]||0}</td></tr>`).join('')}</table>`:'<p class="note">这一轮没有人出牌。</p>'}
 
 function playView(){if(!room)return `<main><div class="wrap"><p>正在连接房间……</p></div></main>`;const s=myInfo();if(!s)return `<main><div class="wrap"><p class="err">号码不在本场人数里。</p><button class="btn" data-go="home">返回</button></div></main>`;
- const p=phase();let o=topbar()+'<main><div class="wrap">'+DEMO();
- if(p==='lobby'){o+=`<h2>欢迎，${esc(s.n)}</h2>${idcard(s)}<div class="card"><h3>等待主持人开始</h3><p>先读一读你的身份卡，然后坐到本队营地。</p></div><details class="card"><summary><b>怎么玩？</b></summary>${RULES}</details>`}
+ const p=phase();const open=ls.get(revKey())==='1';let o=topbar()+'<main><div class="wrap">'+DEMO();
+ if(p==='lobby'){o+=`<div style="text-align:center"><div class="latin">Your Role</div><h2>${open?'你的身份':'你的身份卡'}</h2>${open?'':'<p class="note">确认旁边没人在看，点一下卡牌翻开。</p>'}</div>${tcard(s,false)}<div id="sec-id">${open?cardInfo(s):''}</div><div class="card" id="sec-task"><h3>等待主持人开始</h3><p>读完你的身份卡后，坐到本队营地：${esc(TEAMS[s.t].spot)}。</p></div><details class="card"><summary><b>怎么玩？</b></summary>${RULES}</details><div id="sec-rank"></div>`}
  else if(p==='finale'){o+=finale()}
  else{const d=CH[room.ch].teams[s.t];const act=CH[room.ch].acts?.[s.id];
-  o+=obsBanner(s.t);
-  if(act)o+=`<div class="card hi"><h3>你的任务</h3><p>${esc(act)}</p></div>`;
-  if(p==='story')o+=`<div class="card"><h3>第${room.ch}章 ${esc(CH[room.ch].t)} · ${esc(TEAMS[s.t].n)}</h3><p style="font-size:18px">${esc(d?.story||'')}</p><p class="note">请一位队友把这段读给大家听。接下来就是解谜时间。</p></div>`;
-  if(p==='puzzle')o+=`<div class="card"><p>${esc(d?.story||'')}</p></div>`+puzzleUI(s)+hcPanel(s);
+  o+='<div id="sec-task"></div>'+obsBanner(s.t);
+  if(act)o+=`<div class="card hi"><div class="latin">Mission</div><h3>你的任务</h3><p>${esc(act)}</p></div>`;
+  if(p==='story')o+=`<div class="card"><div class="latin">Chapter ${ROMAN[room.ch]} · ${esc(TEAMS[s.t].n)}</div><h2 class="goldtext">${esc(CH[room.ch].t)}</h2><p style="font-size:18px;font-family:var(--serif)">${esc(d?.story||'')}</p><p class="note">请一位队友把这段读给大家听。接下来就是解谜时间。</p></div>`;
+  if(p==='puzzle')o+=`<div class="card"><p style="font-family:var(--serif)">${esc(d?.story||'')}</p></div>`+puzzleUI(s)+hcPanel(s);
   if(['play','vote','result'].includes(p))o+=duelUI(s);
-  o+=`<details class="card"><summary><b>我的身份：${esc(s.n)}</b></summary>${idcard(s)}</details><details class="card"><summary><b>队伍排行</b></summary>${teamBoard()}</details>`}
- return o+'</div></main>'}
+  o+=`<div id="sec-id"><div style="text-align:center;margin-top:28px"><div class="latin">Your Role</div></div>${idcard(s)}</div><div class="card" id="sec-rank"><h3>队伍排行</h3>${teamBoard()}</div>`}
+ return o+'</div></main>'+dock()}
 
 function finale(){const{t}=scores(room);const best=activeTeams(room).filter(k=>k!=='hc').sort((a,b)=>t[b]-t[a])[0];
  return `<div class="card hi" style="text-align:center"><h2>点亮伯利恒之星</h2><div class="verse" style="text-align:start">"必有童女怀孕生子，人要称他的名为以马内利。"（以马内利翻出来就是"神与我们同在"。）<small>马太福音 1:23</small></div><div class="verse" style="text-align:start">神爱世人，甚至将他的独生子赐给他们，叫一切信他的，不至灭亡，反得永生。<small>约翰福音 3:16</small></div><p>伯利恒之星：<b>${esc(TEAMS[best].n)}</b></p></div><div class="card"><h3>队伍排行</h3>${teamBoard()}</div><div class="card"><h3>最亮的星（个人）</h3>${perBoard(5)}</div><div class="card"><h3>分享时间</h3><p>今晚哪一刻，让你对圣诞有了新的认识？</p>${hasHC(room)?'<p>宫廷队请想一想：希律为什么拒绝这位新生的王？我们心里有没有像希律一样，不愿意让出王位的地方？</p>':''}</div>`}
 
-function hostView(){if(!room)return `<main><div class="wrap"><p>正在连接房间……</p></div></main>`;
+function bigView(){const p=phase();const k='c'+room.ch;const lab=p==='lobby'?'即将开始':p==='finale'?'尾声':PH.find(x=>x[0]===p)[1];
+ let o=`<div class="big"><div><div class="latin">${p==='lobby'?'Bethlehem Night':p==='finale'?'Finale':'Chapter '+ROMAN[room.ch]}</div><h1 class="goldtext">${p==='lobby'||p==='finale'?'伯利恒之夜':esc(CH[room.ch].t)}</h1><p style="font-size:22px">${esc(lab)}</p></div>`;
+ if(room.end)o+=`<div class="cdbig" id="cd">${cd()}</div>`;
+ if(p==='lobby')o+=`<div><p class="latin">Room</p><div class="codebig goldtext">${esc(room.code)}</div><div class="qr" id="qr"></div></div>`;
+ if(['play','vote','result'].includes(p))o+=`<div class="card" style="max-width:900px;margin:0 auto;font-size:24px;font-family:var(--serif)">${esc(CH[room.ch].sit)}</div>`;
+ if(p==='result')o+=`<div class="card" style="max-width:1000px;margin:0 auto;text-align:start">${duelResult(k)}</div>`;
+ o+=`<div class="card" style="max-width:1100px;margin:0 auto;width:100%">${teamBoard()}</div><div><button class="btn ghost sm" id="bigOff" type="button">离开大屏模式</button> <button class="btn sm" id="next" type="button">下一步</button></div></div>`;
+ return o}
+function hostView(){if(!room)return `<main><div class="wrap"><p>正在连接房间……</p></div></main>`;if(local.big&&room.host===DEV)return bigView();
  if(room.host!==DEV)return `<main><div class="wrap"><p class="err">你不是这个房间的主持人。</p><button class="btn" data-go="home">返回</button></div></main>`;
  const p=phase(),k='c'+room.ch,st=seats(room);const url=location.origin+location.pathname+'?room='+room.code;
  let o=topbar()+'<main><div class="wrap">'+DEMO();
  o+=`<div class="grid2"><div class="card"><p class="note">房间码</p><div class="codebig">${esc(room.code)}</div><p class="note">${room.count} 人场${hasHC(room)?'，有希律宫廷队':'，没有宫廷队（可用宫廷事件）'}</p></div><div class="card"><p class="note">扫码加入</p><div class="qr" id="qr"></div><p class="note" style="overflow-wrap:anywhere">${esc(url)}</p></div></div>`;
  o+=`<div class="card hi"><h3>${p==='lobby'?'准备开始':p==='finale'?'尾声':'第'+room.ch+'章 '+esc(CH[room.ch].t)+' · '+esc(PH.find(x=>x[0]===p)[1])}</h3>${p!=='lobby'&&p!=='finale'&&p==='story'?`<p><b>主持词：</b>${esc(CH[room.ch].host)}</p>`:''}${p==='lobby'?'<p>等大家都进来、坐到各队营地，再按"下一步"开始第一章。</p>':''}
- <div class="row"><button class="btn ghost" id="prev" type="button">上一步</button><button class="btn" id="next" type="button">下一步</button>${room.end?`<button class="btn ghost sm" id="add60" type="button">倒数加 1 分钟</button>`:''}</div></div>`;
+ <div class="row"><button class="btn ghost" id="prev" type="button">上一步</button><button class="btn" id="next" type="button">下一步</button>${room.end?`<button class="btn ghost sm" id="add60" type="button">倒数加 1 分钟</button>`:''}<button class="btn ghost sm" id="bigOn" type="button">大屏模式（投到电视）</button></div></div>`;
  if(p==='puzzle'){o+=`<div class="card"><h3>各队进度</h3><table><tr><th>队伍</th><th>谜题</th><th>抉择</th><th>提示</th><th>操作</th></tr>${activeTeams(room).map(t=>{const d=CH[room.ch].teams[t];const sv=room.solved?.[k]?.[t];const ch=room.choices?.[k]?.[t];const h=room.hints?.[k]?.[t]||{};
   return `<tr><td>${esc(TEAMS[t].n)}</td><td>${d?.pz?(sv?'<span class="okt">已解开</span>':(d.lock&&!room.unlocked?.[k]?.[t]?'待解锁':'进行中')):'—'}</td><td>${ch!=null&&d?.ch?esc(d.ch.o[ch]):'—'}</td><td>${[h.h1&&'一',h.h2&&'二',h.host&&'主持人'].filter(Boolean).join('、')||'—'}</td><td>${d?.pz&&!sv&&!h.host?`<button class="btn ghost sm" data-hh="${t}" type="button">主持人提示（扣 2）</button>`:''}${h.host?`<div class="note">${esc(d.pz.host)}</div>`:''}</td></tr>`}).join('')}</table>
   ${!hasHC(room)?`<p><button class="btn ghost sm" id="evt" type="button">触发随机宫廷事件</button></p>`:''}</div>`}
@@ -360,7 +463,7 @@ function render(){
  const act=document.activeElement;const fid=act&&act.id;const sel=act&&act.selectionStart;
  document.querySelectorAll('input,select').forEach(e=>{if(e.id)drafts[e.id]=e.value});
  const html=view==='play'?playView():view==='host'?hostView():home();
- $('#app').innerHTML=html;
+ $('#app').innerHTML=html+(view!=='home'?chapOverlay():'');setBg();
  for(const[id,v]of Object.entries(drafts)){const e=document.getElementById(id);if(e&&v!=null&&e.type!=='number'||e&&v!==''&&v!=null)e.value=v}
  if(fid){const e=document.getElementById(fid);if(e){e.focus();try{e.setSelectionRange(sel,sel)}catch(x){}}}
  const q=$('#qr');if(q&&window.QRCode){try{new QRCode(q,{text:location.origin+location.pathname+'?room='+room.code,width:160,height:160})}catch(e){}}
@@ -381,7 +484,12 @@ function bind(){
   const L='ABCDEFGHJKLMNPQRSTUVWXYZ';let code='';for(let i=0;i<4;i++)code+=L[Math.floor(Math.random()*L.length)];
   try{const sy=await sync(code);await sy.create({count:n,host:DEV,ch:0,ph:'story',created:Date.now()});ls.set('bn_host',code);view='host';await connect(code)}catch(x){$('#herr').textContent='建立失败，请检查网络。'}};
  const rh=$('#rehost');if(rh)rh.onclick=async()=>{view='host';await connect(ls.get('bn_host'))};
- const st=$('#starBtn');if(st)st.onclick=()=>{const d=document.createElement('div');d.className='starmode';d.innerHTML='<svg class="bigstar" viewBox="0 0 100 100" aria-label="星星"><path d="M50 2 L59 41 L98 50 L59 59 L50 98 L41 59 L2 50 L41 41Z" fill="#fff6d6"/></svg><p style="position:absolute;bottom:24px;width:100%;text-align:center">点一下屏幕关闭</p>';d.onclick=()=>d.remove();document.body.appendChild(d);try{d.requestFullscreen&&d.requestFullscreen()}catch(e){}};
+ const fl=$('#flip');if(fl&&!fl.classList.contains('on'))fl.onclick=fl.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;fl.classList.add('on');ls.set(revKey(),'1');setTimeout(render,1100)};
+ on('[data-sc]','click',e=>{const t=document.getElementById(e.currentTarget.dataset.sc);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
+ const cg=$('#chapGo');if(cg)cg.onclick=()=>{ls.set('bn_seen_'+room.code+'_'+room.ch+'_'+view,'1');const c=$('#chap');if(c)c.remove()};
+ const bo=$('#bigOn');if(bo)bo.onclick=()=>{local.big=true;render();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}};
+ const bf=$('#bigOff');if(bf)bf.onclick=()=>{local.big=false;render();try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}};
+ const st=$('#starBtn');if(st)st.onclick=()=>{const d=document.createElement('div');d.className='starmode';d.innerHTML='<span class="bigstar" style="color:#fff3d0">'+STAR+'</span><p style="position:absolute;bottom:24px;width:100%;text-align:center">点一下屏幕关闭</p>';d.onclick=()=>d.remove();document.body.appendChild(d);try{d.requestFullscreen&&d.requestFullscreen()}catch(e){}};
  if(view==='play'&&room){const s=myInfo();const k='c'+room.ch;const d=CH[room.ch]?.teams[s?.t];
   const solve=async()=>{await S.setIfAbsent('solved/'+k+'/'+s.t,{at:Date.now(),by:me.seat})};
   const lf=$('#lockF');if(lf)lf.onsubmit=async e=>{e.preventDefault();if(norm($('#lockIn').value)===d.lock.code){await S.set('unlocked/'+k+'/'+s.t,true)}else $('#lerr').textContent='暗号不对。要请天使亲自来宣告哦。'};
