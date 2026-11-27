@@ -528,7 +528,7 @@ function tcard(s,forceOpen){const open=forceOpen||ls.get(revKey())==='1';const a
  <div class="face front" style="background:${TEAMBG[s.t]}"><div class="art"><span class="ph">${EM[s.t]}</span><img src="${IMG}${a}.webp" alt="${esc(s.n)}" onerror="this.remove()"></div>
   <div class="frame"></div>${ORN}<div class="fno">No.${String(me.seat).padStart(2,'0')}</div><div class="ftm">${EM[s.t]}${esc(TEAMS[s.t].n)}</div>
   <div class="fnm"><h2 class="goldtext">${esc(s.n)}</h2><div class="rule"></div><p>${esc(s.w)}</p></div></div></div></div>`}
-function cardInfo(s){return `<div class="card"><div class="verse">${esc(s.v[0])}<small>${esc(s.v[1])}</small></div><p><b>你的专长：</b>${esc(s.ab)}</p><p class="note">本队营地：${esc(TEAMS[s.t].spot)}（主持人会告诉大家具体位置）</p>${s.t==='an'?`<button class="btn ghost sm" id="starBtn" type="button">切换成星星模式</button>`:''}</div>`}
+function cardInfo(s){return `<div class="card"><div class="verse">${esc(s.v[0])}<small>${esc(s.v[1])}</small></div><p><b>你的专长：</b>${esc(s.ab)}</p>${s.t==='an'?`<button class="btn ghost sm" id="starBtn" type="button">切换成星星模式</button>`:''}</div>`}
 function idcard(s){return tcard(s,true)+cardInfo(s)}
 
 function teamBoard(){const{t}=scores(room);const ts=activeTeams(room);const mx=Math.max(20,...ts.map(k=>t[k]));
@@ -584,7 +584,7 @@ function duelResult(k){const d=room.duel?.[k]||{};const cnt={};Object.values(d.v
 
 function playView(){if(!room)return `<main><div class="wrap"><p>正在连接房间……</p></div></main>`;const s=myInfo();if(!s)return `<main><div class="wrap"><p class="err">号码不在本场人数里。</p><button class="btn" data-go="home">返回</button></div></main>`;
  const p=phase();const open=ls.get(revKey())==='1';let o=topbar()+'<main><div class="wrap">'+DEMO();
- if(p==='lobby'){o+=`<div style="text-align:center"><div class="latin">Your Role</div><h2>${open?'你的身份':'你的身份卡'}</h2>${open?'':'<p class="note">确认旁边没人在看，点一下卡牌翻开。</p>'}</div>${tcard(s,false)}<div id="sec-id">${open?cardInfo(s):''}</div><div class="card" id="sec-task"><h3>等待主持人开始</h3><p>读完你的身份卡后，坐到本队营地：${esc(TEAMS[s.t].spot)}。</p></div><details class="card"><summary><b>怎么玩？</b></summary>${RULES}</details><div id="sec-rank"></div>`}
+ if(p==='lobby'){o+=`<div style="text-align:center"><div class="latin">Your Role</div><h2>${open?'你的身份':'你的身份卡'}</h2>${open?'':'<p class="note">确认旁边没人在看，点一下卡牌翻开。</p>'}</div>${tcard(s,false)}<div id="sec-id">${open?cardInfo(s):''}</div><div class="card" id="sec-task"><h3>等待主持人开始</h3><p>读完你的身份卡，等主持人开始第一章。</p></div><details class="card"><summary><b>怎么玩？</b></summary>${RULES}</details><div id="sec-rank"></div>`}
  else if(p==='finale'){o+=finale()}
  else{const d=CH[room.ch].teams[s.t];const act=CH[room.ch].acts?.[s.id];
   o+='<div id="sec-task"></div>'+obsBanner(s.t);
