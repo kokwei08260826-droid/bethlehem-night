@@ -595,8 +595,8 @@ function playView(){if(!room)return `<main><div class="wrap"><p>正在连接房�
   o+=`<div id="sec-id"><div style="text-align:center;margin-top:28px"><div class="latin">Your Role</div></div>${idcard(s)}</div><div class="card" id="sec-rank"><h3>队伍排行</h3>${teamBoard()}</div>`}
  return o+'</div></main>'+dock()}
 
-function storyBody(d){if(!d)return'';return `<p class="scene">${esc(d.scene||'')}</p>${d.verse?`<div class="verse">${esc(d.verse[0])}<small>${esc(d.verse[1])}</small></div>`:''}${d.mean?`<div class="mean"><b>这是什么意思？</b><p>${esc(d.mean)}</p></div>`:''}`}
-function storyCard(s,d){return `<div class="card"><div class="latin">Chapter ${ROMAN[room.ch]} · ${esc(TEAMS[s.t].n)}</div><h2 class="goldtext">${esc(CH[room.ch].t)}</h2>${storyBody(d)}<p class="note">请一位队友把画面和经文读给大家听，再一起看看"这是什么意思"。接下来就是解谜时间。</p></div>`}
+function storyBody(d){if(!d)return'';return `<p class="scene">${esc(d.scene||'')}</p>${d.verse?`<div class="verse">${esc(d.verse[0])}<small>${esc(d.verse[1])}</small></div>`:''}${d.mean?`<div class="mean"><b>解释</b><p>${esc(d.mean)}</p></div>`:''}`}
+function storyCard(s,d){return `<div class="card"><div class="latin">Chapter ${ROMAN[room.ch]} · ${esc(TEAMS[s.t].n)}</div><h2 class="goldtext">${esc(CH[room.ch].t)}</h2>${storyBody(d)}<p class="note">请一位队友把画面和经文读给大家听，再一起看看"解释"。接下来就是解谜时间。</p></div>`}
 function holderCards(s){return Object.entries(CH[room.ch].teams).filter(([tm,d])=>d.lock&&d.lock.holder===s.id&&activeTeams(room).includes(tm)).map(([tm,d])=>{const done=room.unlocked?.['c'+room.ch]?.[tm];
  return `<div class="card hi"><div class="latin">Secret Code</div><h3>你手上有${esc(TEAMS[tm].n)}的暗号</h3><p>${esc(d.lock.say)}</p><p>完成后，告诉他们暗号：<b class="goldtext" style="font-size:26px;letter-spacing:.2em">${esc(d.lock.code)}</b></p>${done?'<p class="okt">他们已经解锁了。</p>':''}</div>`}).join('')}
 function finale(){const{t}=scores(room);const best=activeTeams(room).filter(k=>k!=='hc').sort((a,b)=>t[b]-t[a])[0];
