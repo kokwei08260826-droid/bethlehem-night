@@ -444,11 +444,13 @@ let fbdb=null;
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function fb(){
  if(fbdb)return fbdb;
- for(const f of['app','auth','database'])await loadScript('https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-'+f+'-compat.js');
- firebase.initializeApp(FIREBASE_CONFIG);await firebase.auth().signInAnonymously();fbdb=firebase.database();return fbdb;
+ try{for(const f of['app','auth','database'])await loadScript('https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-'+f+'-compat.js')}catch(e){throw new Error('载入不了同步程序（可能是网络或这个浏览器拦截了）。请换 Safari 或 Chrome 打开。')}
+ if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
+ try{await firebase.auth().signInAnonymously()}catch(e){throw new Error('匿名登录失败：'+(e.code||e.message))}
+ fbdb=firebase.database();return fbdb;
 }
 function FbSync(db,code){const ref=db.ref('rooms/'+code);let h=null;
- return{on(f){h=s=>f(s.val());ref.on('value',h)},off(){h&&ref.off('value',h)},async get(){return(await ref.get()).val()},
+ return{on(f){h=s=>f(s.val());ref.on('value',h)},off(){h&&ref.off('value',h)},async get(){return(await ref.once('value')).val()},
   set(p,v){return ref.child(p).set(v)},async setIfAbsent(p,v){const r=await ref.child(p).transaction(c=>c===null?v:undefined);return r.committed},create(v){return ref.set(v)}}}
 async function sync(code){return FIREBASE_CONFIG?FbSync(await fb(),code):LocalSync(code)}
 
@@ -502,7 +504,7 @@ function setBg(){const wide=view==='host'||innerWidth>900;const src=IMG+(wide?'b
  const g=$('#glow');if(g)g.style.setProperty('--g',room?String(Math.min(1,.18+(room.ch||0)*.16)):'.25');
 }
 
-const DEMO=()=>FIREBASE_CONFIG?'':`<div class="demo">演示模式：还没接上 Firebase，只有同一部设备、同一个浏览器里的画面会同步。</div>`;
+const DEMO=()=>FIREBASE_CONFIG?'':`<div class="demo">演示模式：这个网址不会联网，只有同一部设备、同一个浏览器里的画面会同步。多部手机一起玩，请用 https://kokwei08260826-droid.github.io/bethlehem-night/ 开房间。</div>`;
 function cd(){if(!room?.end)return'';const s=Math.max(0,Math.round((room.end-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function topbar(){const p=phase();const lab=p==='lobby'?'等待开始':p==='finale'?'尾声':'第'+room.ch+'章 '+CH[room.ch].t+' · '+PH.find(x=>x[0]===p)[1];
  return `<div class="bar"><div class="wrap"><span class="latin">Room ${esc(room.code)}</span><span>${esc(lab)}</span><span class="cd" id="cd">${cd()}</span></div></div>`}
@@ -654,10 +656,10 @@ function bind(){
   er.textContent='连接中……';try{const sy=await sync(code);const r=await sy.get();if(!r){er.textContent='找不到这个房间，请再确认房间码。';return}
   if(!(seat>=1&&seat<=r.count)){er.textContent='号码要在 1 到 '+r.count+' 之间。';return}
   const ex=r.players?.['s'+seat];if(ex&&ex.dev!==DEV&&!local.force){er.textContent='这个号码已经有人用了。如果是你换了手机，再按一次"进入"。';local.force=true;return}
-  local.force=false;await sy.set('players/s'+seat,{dev:DEV,name,at:Date.now()});me={code,seat};ls.set('bn_me',JSON.stringify(me));drafts={};view='play';await connect(code)}catch(x){er.textContent='连接失败，请检查网络后再试。'}};
+  local.force=false;await sy.set('players/s'+seat,{dev:DEV,name,at:Date.now()});me={code,seat};ls.set('bn_me',JSON.stringify(me));drafts={};view='play';await connect(code)}catch(x){er.textContent='连接失败：'+(x&&x.message||x)}};
  const mk=$('#mkroom');if(mk)mk.onclick=async()=>{const n=parseInt($('#hcount').value,10);if(!(n>=8&&n<=30)){$('#herr').textContent='人数要在 8 到 30 之间。';return}
   const L='ABCDEFGHJKLMNPQRSTUVWXYZ';let code='';for(let i=0;i<4;i++)code+=L[Math.floor(Math.random()*L.length)];
-  try{const sy=await sync(code);await sy.create({count:n,host:DEV,ch:0,ph:'story',created:Date.now()});ls.set('bn_host',code);view='host';await connect(code)}catch(x){$('#herr').textContent='建立失败，请检查网络。'}};
+  try{const sy=await sync(code);await sy.create({count:n,host:DEV,ch:0,ph:'story',created:Date.now()});ls.set('bn_host',code);view='host';await connect(code)}catch(x){$('#herr').textContent='建立失败：'+(x&&x.message||x)}};
  const rh=$('#rehost');if(rh)rh.onclick=async()=>{view='host';await connect(ls.get('bn_host'))};
  const fl=$('#flip');if(fl&&!fl.classList.contains('on'))fl.onclick=fl.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;fl.classList.add('on');ls.set(revKey(),'1');setTimeout(render,1100)};
  on('[data-sc]','click',e=>{const t=document.getElementById(e.currentTarget.dataset.sc);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
