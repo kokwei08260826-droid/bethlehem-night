@@ -9,7 +9,7 @@
 <style>
 /* VOICE: 电影感、华丽而圣洁的圣诞夜，像高端二次元手游的界面
    IDEA: 每部手机是一张烫金角色卡；整个画面是一幅铺满的伯利恒夜景
-   PICTURE: 全屏背景插画（img/bg-*.png），没有图时用 CSS 夜空、星光与光柱
+   PICTURE: 全屏背景插画（img/bg-*.webp），没有图时用 CSS 夜空、星光与光柱
    COLOUR and TYPE: 深酒红夜色、香槟金、深松绿、象牙白；思源宋体 + Cinzel + 思源黑体
    LAYOUT: 毛玻璃顶栏与底栏，中间一列毛玻璃面板，卡牌居中 */
 :root{color-scheme:dark;--night:#16040a;--wine:#3a0a16;--pine:#0f2a22;--gold:#d9b77a;--gold2:#f6e2b0;--ivory:#f7f0e4;--mute:#d4c0b6;
@@ -64,6 +64,7 @@ summary::after{content:"＋";float:right;color:var(--gold)}details[open] summary
 .okt{color:var(--ok);font-weight:700}
 .pill{display:inline-block;font:500 13px "Noto Sans SC";padding:2px 12px;border-radius:99px;background:rgba(246,226,176,.12);border:1px solid var(--edge);color:var(--gold2);vertical-align:middle}
 .verse{border-inline-start:2px solid var(--gold);padding:4px 0 4px 16px;margin:12px 0;font-family:var(--serif);font-size:17px;color:var(--ivory)}
+.back img+.cbf{display:none}
 .scene{font-family:var(--serif);font-size:18px;line-height:1.9;color:var(--ivory);margin:10px 0}
 .mean{background:rgba(255,255,255,.05);border:1px solid rgba(212,175,95,.25);border-radius:14px;padding:12px 14px;margin:12px 0}.mean b{color:var(--gold)}.mean p{margin:6px 0 0;line-height:1.8}
 .verse small{display:block;font:500 13px "Noto Sans SC";color:var(--gold);margin-top:4px;letter-spacing:.08em}
@@ -498,7 +499,7 @@ const CHV=[null,['在黑暗中行走的百姓看见了大光；住在死荫之�
 
 /* 背景图：有图就铺上，没有就用 CSS 夜空 */
 const bgCache={};
-function setBg(){const wide=view==='host'||innerWidth>900;const src=IMG+(wide?'bg-landscape.png':'bg-portrait.png');const el=$('#bgimg');if(!el)return;
+function setBg(){const wide=view==='host'||innerWidth>900;const src=IMG+(wide?'bg-landscape.webp':'bg-portrait.webp');const el=$('#bgimg');if(!el)return;
  const apply=()=>{el.style.backgroundImage='url("'+src+'")'};
  if(bgCache[src]===true)apply();else if(bgCache[src]==null){bgCache[src]='loading';const im=new Image();im.onload=()=>{bgCache[src]=true;apply()};im.onerror=()=>{bgCache[src]=false};im.src=src}
  const g=$('#glow');if(g)g.style.setProperty('--g',room?String(Math.min(1,.18+(room.ch||0)*.16)):'.25');
@@ -523,8 +524,8 @@ function myInfo(){const st=seats(room);return st[me.seat-1]}
 const revKey=()=>'bn_rev_'+room.code+'_'+me.seat;
 function tcard(s,forceOpen){const open=forceOpen||ls.get(revKey())==='1';const a=artId(s.id);
  return `<div class="flip ${open?'on':''}" id="flip" role="button" tabindex="0" aria-label="${open?'你的身份卡':'点一下翻开身份卡'}"><div class="flip-in">
- <div class="face back"><img src="${IMG}cardback.png" alt="" onerror="this.remove()"><div class="cbf">${STAR}</div><div class="tap">Tap to reveal</div></div>
- <div class="face front" style="background:${TEAMBG[s.t]}"><div class="art"><span class="ph">${EM[s.t]}</span><img src="${IMG}${a}.png" alt="${esc(s.n)}" onerror="this.remove()"></div>
+ <div class="face back"><img src="${IMG}cardback.webp" alt="" onerror="this.remove()"><div class="cbf">${STAR}</div><div class="tap">Tap to reveal</div></div>
+ <div class="face front" style="background:${TEAMBG[s.t]}"><div class="art"><span class="ph">${EM[s.t]}</span><img src="${IMG}${a}.webp" alt="${esc(s.n)}" onerror="this.remove()"></div>
   <div class="frame"></div>${ORN}<div class="fno">No.${String(me.seat).padStart(2,'0')}</div><div class="ftm">${EM[s.t]}${esc(TEAMS[s.t].n)}</div>
   <div class="fnm"><h2 class="goldtext">${esc(s.n)}</h2><div class="rule"></div><p>${esc(s.w)}</p></div></div></div></div>`}
 function cardInfo(s){return `<div class="card"><div class="verse">${esc(s.v[0])}<small>${esc(s.v[1])}</small></div><p><b>你的专长：</b>${esc(s.ab)}</p><p class="note">本队营地：${esc(TEAMS[s.t].spot)}（主持人会告诉大家具体位置）</p>${s.t==='an'?`<button class="btn ghost sm" id="starBtn" type="button">切换成星星模式</button>`:''}</div>`}
