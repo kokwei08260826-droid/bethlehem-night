@@ -528,7 +528,7 @@ function tcard(s,forceOpen){const open=forceOpen||ls.get(revKey())==='1';const a
  <div class="face front" style="background:${TEAMBG[s.t]}"><div class="art"><span class="ph">${EM[s.t]}</span><img src="${IMG}${a}.webp" alt="${esc(s.n)}" onerror="this.remove()"></div>
   <div class="frame"></div>${ORN}<div class="fno">No.${String(me.seat).padStart(2,'0')}</div><div class="ftm">${EM[s.t]}${esc(TEAMS[s.t].n)}</div>
   <div class="fnm"><h2 class="goldtext">${esc(s.n)}</h2><div class="rule"></div><p>${esc(s.w)}</p></div></div></div></div>`}
-function cardInfo(s){return `<div class="card"><div class="verse">${esc(s.v[0])}<small>${esc(s.v[1])}</small></div><p><b>你的专长：</b>${esc(s.ab)}</p>${s.t==='an'?`<button class="btn ghost sm" id="starBtn" type="button">切换成星星模式</button>`:''}</div>`}
+function cardInfo(s){return `<div class="card"><p style="margin:0"><b>人物代表经文：</b></p><div class="verse">${esc(s.v[0])}<small>${esc(s.v[1])}</small></div><p><b>你的专长：</b>${esc(s.ab)}</p>${s.t==='an'?`<button class="btn ghost sm" id="starBtn" type="button">切换成星星模式</button>`:''}</div>`}
 function idcard(s){return tcard(s,true)+cardInfo(s)}
 
 function teamBoard(){const{t}=scores(room);const ts=activeTeams(room);const mx=Math.max(20,...ts.map(k=>t[k]));
