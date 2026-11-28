@@ -65,6 +65,7 @@ summary::after{content:"＋";float:right;color:var(--gold)}details[open] summary
 .pill{display:inline-block;font:500 13px "Noto Sans SC";padding:2px 12px;border-radius:99px;background:rgba(246,226,176,.12);border:1px solid var(--edge);color:var(--gold2);vertical-align:middle}
 .verse{border-inline-start:2px solid var(--gold);padding:4px 0 4px 16px;margin:12px 0;font-family:var(--serif);font-size:17px;color:var(--ivory)}
 .back img+.cbf{display:none}
+.kt{display:inline-block;font:600 12px "Noto Sans SC";padding:1px 8px;border-radius:99px;margin-inline-end:4px;vertical-align:1px}.kt.good{background:rgba(120,200,140,.22);color:#a8e6b8}.kt.close{background:rgba(246,226,176,.16);color:var(--gold2)}.kt.unrel{background:rgba(255,255,255,.08);color:#bbb}
 .scene{font-family:var(--serif);font-size:18px;line-height:1.9;color:var(--ivory);margin:10px 0}
 .mean{background:rgba(255,255,255,.05);border:1px solid rgba(212,175,95,.25);border-radius:14px;padding:12px 14px;margin:12px 0}.mean b{color:var(--gold)}.mean p{margin:6px 0 0;line-height:1.8}
 .verse small{display:block;font:500 13px "Noto Sans SC";color:var(--gold);margin-top:4px;letter-spacing:.08em}
@@ -253,22 +254,80 @@ const CARDS=[
  ['耶和华靠近伤心的人，拯救灵性痛悔的人。','诗篇 34:18'],
  ['你们要先求他的国和他的义，这些东西都要加给你们了。','马太福音 6:33'],
  ['惟有基督在我们还作罪人的时候为我们死，神的爱就在此向我们显明了。','罗马书 5:8'],
- ['伯利恒以法他啊，你在犹大诸城中为小，将来必有一位从你那里出来。','弥迦书 5:2']
+ ['伯利恒以法他啊，你在犹大诸城中为小，将来必有一位从你那里出来。','弥迦书 5:2'],
+ /* 新增 */
+ ['神是我们的避难所，是我们的力量，是我们在患难中随时的帮助。','诗篇 46:1'],
+ ['我惧怕的时候要倚靠你。','诗篇 56:3'],
+ ['爱里没有惧怕；爱既完全，就把惧怕除去。','约翰一书 4:18'],
+ ['因为神赐给我们，不是胆怯的心，乃是刚强、仁爱、谨守的心。','提摩太后书 1:7'],
+ ['耶和华必在你前面行；他必与你同在，必不撇下你，也不丢弃你。不要惧怕，也不要惊惶。','申命记 31:8'],
+ ['你当刚强壮胆！不要惧怕，也不要惊惶；因为你无论往哪里去，耶和华你的神必与你同在。','约书亚记 1:9'],
+ ['在你一切所行的事上都要认定他，他必指引你的路。','箴言 3:6'],
+ ['人心筹算自己的道路；惟耶和华指引他的脚步。','箴言 16:9'],
+ ['耶和华说：我的意念非同你们的意念；我的道路非同你们的道路。','以赛亚书 55:8'],
+ ['耶和华说：我知道我向你们所怀的意念是赐平安的意念，不是降灾祸的意念，要叫你们末后有指望。','耶利米书 29:11'],
+ ['当将你的事交托耶和华，并倚靠他，他就必成全。','诗篇 37:5'],
+ ['你们要将一切的忧虑卸给神，因为他顾念你们。','彼得前书 5:7'],
+ ['你们知道我们主耶稣基督的恩典：他本来富足，却为你们成了贫穷，叫你们因他的贫穷可以成为富足。','哥林多后书 8:9'],
+ ['狐狸有洞，天空的飞鸟有窝，人子却没有枕头的地方。','马太福音 8:20'],
+ ['他被藐视，被人厌弃；多受痛苦，常经忧患。','以赛亚书 53:3'],
+ ['看哪，我站在门外叩门，若有听见我声音就开门的，我要进到他那里去，我与他，他与我一同坐席。','启示录 3:20'],
+ ['光照在黑暗里，黑暗却不接受光。','约翰福音 1:5'],
+ ['那光是真光，照亮一切生在世上的人。','约翰福音 1:9'],
+ ['不可忘记用爱心接待客旅；因为曾有接待客旅的，不知不觉就接待了天使。','希伯来书 13:2'],
+ ['兴起，发光！因为你的光已经来到！耶和华的荣耀发现照耀你。','以赛亚书 60:1'],
+ ['耶和华是我的亮光，是我的拯救，我还怕谁呢？','诗篇 27:1'],
+ ['来啊，我们要屈身敬拜，在造我们的耶和华面前跪下。','诗篇 95:6'],
+ ['在你面前有满足的喜乐。','诗篇 16:11'],
+ ['你们要靠主常常喜乐。我再说，你们要喜乐。','腓立比书 4:4'],
+ ['你们祈求，就给你们；寻找，就寻见；叩门，就给你们开门。','马太福音 7:7'],
+ ['你们寻求我，若专心寻求我，就必寻见。','耶利米书 29:13'],
+ ['进了房子，看见小孩子和他母亲马利亚，就俯伏拜那小孩子，揭开宝盒，拿黄金、乳香、没药为礼物献给他。','马太福音 2:11'],
+ ['她丈夫约瑟是个义人，不愿意明明地羞辱她，想要暗暗地把她休了。','马太福音 1:19'],
+ ['人心多有计谋，惟有耶和华的筹算才能立定。','箴言 19:21'],
+ ['你们中间若有缺少智慧的，应当求那厚赐与众人也不斥责人的神，主就必赐给他。','雅各书 1:5'],
+ ['世人哪，耶和华已指示你何为善。他向你所要的是什么呢？只要你行公义，好怜悯，存谦卑的心，与你的神同行。','弥迦书 6:8'],
+ ['因为我的眼睛已经看见你的救恩。','路加福音 2:30'],
+ /* 无关牌 */
+ ['起初，神创造天地。','创世记 1:1'],
+ ['懒惰人哪，你去察看蚂蚁的动作就可得智慧。','箴言 6:6'],
+ ['传道者说：虚空的虚空，虚空的虚空，凡事都是虚空。','传道书 1:2'],
+ ['你们各人要快快地听，慢慢地说，慢慢地动怒。','雅各书 1:19'],
+ ['回答柔和，使怒消退；言语暴戾，触动怒气。','箴言 15:1'],
+ ['不要自欺，神是轻慢不得的。人种的是什么，收的也是什么。','加拉太书 6:7'],
+ ['你们作儿女的，要在主里听从父母，这是理所当然的。','以弗所书 6:1'],
+ ['看哪，弟兄和睦同居是何等地善，何等地美！','诗篇 133:1'],
+ ['当孝敬父母，使你的日子在耶和华你神所赐你的地上得以长久。','出埃及记 20:12']
 ];
 const cardIdx=ref=>CARDS.findIndex(c=>c[1]===ref);
+const UNREL=['创世记 1:1','箴言 6:6','传道书 1:2','雅各书 1:19','箴言 15:1','加拉太书 6:7','以弗所书 6:1','诗篇 133:1','出埃及记 20:12'];
 const SIT=[null,
- {t:'马利亚听见天使的话，心里很惊慌，不知道这是什么意思。',good:['路加福音 1:30','以赛亚书 41:10','路加福音 1:37'],why:'天使对马利亚的第一句话就是"不要怕"。面对超出理解的事，安慰来自神的同在和神的话的能力。'},
- {t:'约瑟知道马利亚怀了孕，心里很挣扎，想暗暗地把她休了。',good:['马太福音 1:20','箴言 3:5','罗马书 8:28'],why:'约瑟靠自己的判断想"暗暗地休了她"，但神在梦中对他说话。当事情看起来不合理时，要仰赖神，而不是只靠自己的聪明。'},
- {t:'客店主人说："这里没有地方给你们。"',good:['约翰福音 1:11','路加福音 2:7','腓立比书 2:7','约翰福音 1:12'],why:'被拒绝的不只是约瑟和马利亚，更是耶稣自己。他甘愿虚己，来到不接待他的世界；而凡接待他的，都成为神的儿女。'},
- {t:'牧羊人被天上的光吓坏了，浑身发抖。',good:['路加福音 2:10','以赛亚书 41:10','以赛亚书 9:2'],why:'天使对害怕的牧人说"不要惧怕"，因为这光不是审判，而是大喜的信息。先知早就说过：在黑暗中的百姓要看见大光。'},
- {t:'博士们走了几个月，终于找到了那孩子。',good:['马太福音 2:10','马太福音 2:2','哥林多后书 9:15','马太福音 1:23'],why:'博士"大大地欢喜"，因为他们找到的是神赐下最大的礼物：神与我们同在。'}
+ {t:'马利亚听见天使的话，心里很惊慌，不知道这是什么意思。',
+  good:['路加福音 1:30','以赛亚书 41:10','路加福音 1:37','申命记 31:8','约书亚记 1:9','诗篇 56:3'],
+  close:['路加福音 1:38','路加福音 1:45','腓立比书 4:6','约翰福音 14:27','彼得前书 5:7','提摩太后书 1:7','箴言 3:5','耶利米书 29:11','诗篇 46:1','约翰一书 4:18'],
+  why:'马利亚需要的是"不要怕，神与你同在，神的话必成就"。贴切的经文直接回应她的惊慌；接近的经文讲平安、信靠或顺服，方向对，但没有正面回应"惧怕"。'},
+ {t:'约瑟知道马利亚怀了孕，心里很挣扎，想暗暗地把她休了。',
+  good:['马太福音 1:20','箴言 3:5','箴言 3:6','罗马书 8:28','以赛亚书 55:8','箴言 16:9'],
+  close:['马太福音 1:19','箴言 19:21','耶利米书 29:11','诗篇 37:5','雅各书 1:5','马太福音 6:33','弥迦书 6:8','腓立比书 4:6','彼得前书 5:7','以赛亚书 41:10'],
+  why:'约瑟靠自己的判断想"暗暗地休了她"，但神的道路高过人的道路。贴切的经文讲"不要靠自己的聪明，让神指引"；接近的经文讲交托、智慧或公义，有帮助，但没有点出"神的计划高过我的计划"。'},
+ {t:'客店主人说："这里没有地方给你们。"',
+  good:['约翰福音 1:11','路加福音 2:7','腓立比书 2:7','哥林多后书 8:9','马太福音 8:20','以赛亚书 53:3'],
+  close:['约翰福音 1:12','启示录 3:20','希伯来书 13:2','约翰福音 1:14','罗马书 5:8','诗篇 34:18','马太福音 11:28','约翰福音 3:16','约翰福音 1:5','以赛亚书 9:6'],
+  why:'被拒绝的不只是约瑟和马利亚，更是耶稣自己。贴切的经文讲"他甘愿降卑、被人拒绝"；接近的经文讲接待他、神的爱，是这件事的另一面，但不是在回应"没有地方"。'},
+ {t:'牧羊人被天上的光吓坏了，浑身发抖。',
+  good:['路加福音 2:10','路加福音 2:11','以赛亚书 9:2','诗篇 27:1','约翰福音 8:12','约翰福音 1:9'],
+  close:['以赛亚书 41:10','申命记 31:8','约翰福音 1:5','以赛亚书 60:1','路加福音 2:14','诗篇 119:105','约翰一书 4:18','提摩太后书 1:7','诗篇 23:1','约翰福音 10:11'],
+  why:'这光不是审判，而是救恩的光。贴切的经文说明"这光带来的是好消息和拯救"；接近的经文讲不要怕或讲光，但没有把"光"和"救主来了"连在一起。'},
+ {t:'博士们走了几个月，终于找到了那孩子。',
+  good:['马太福音 2:10','马太福音 2:2','马太福音 2:11','哥林多后书 9:15','马太福音 1:23','诗篇 95:6'],
+  close:['马太福音 7:7','耶利米书 29:13','诗篇 16:11','腓立比书 4:4','路加福音 2:30','约翰福音 1:14','以赛亚书 9:6','弥迦书 5:2','路加福音 1:46-47','以赛亚书 60:1'],
+  why:'博士找到之后做了两件事：大大地欢喜，俯伏敬拜。贴切的经文讲"找到他的喜乐与敬拜"；接近的经文讲寻找、喜乐或预言，相关，但没有回应"找到之后"。'}
 ];
-function hand(room,seat,ch){ch=ch||room.ch||1;const sit=SIT[Math.min(5,Math.max(1,ch))];const good=sit.good.map(cardIdx).filter(i=>i>=0);
- const seatsAll=Array.from({length:room.count},(_,i)=>i+1);const ord=shuffle(seatsAll,room.code+'d'+ch);const gs=shuffle(good,room.code+'g'+ch);
- const h=[];const gi=ord.indexOf(seat);if(gi>-1&&gi<gs.length)h.push(gs[gi]);
- const rest=shuffle(CARDS.map((_,i)=>i).filter(i=>!good.includes(i)),room.code+'r'+ch+'s'+seat);
- for(const i of rest){if(h.length>=5)break;h.push(i)}
- return shuffle(h,room.code+'o'+ch+'s'+seat)}
+const sitOf=ch=>SIT[Math.min(5,Math.max(1,ch||1))];
+function cardKind(ch,i){const s=sitOf(ch),r=CARDS[i]?.[1];return s.good.includes(r)?'good':s.close.includes(r)?'close':'unrel'}
+function hand(room,seat,ch){ch=ch||room.ch||1;const s=sitOf(ch),base=room.code+'|'+ch+'|'+seat;
+ const pick=(refs,n,tag)=>shuffle(refs.map(cardIdx).filter(i=>i>=0),base+tag).slice(0,n);
+ return shuffle([...pick(s.good,1,'g'),...pick(s.close,3,'c'),...pick(UNREL,1,'u')],base+'o')}
 
 /* ===== 章节内容 ===== */
 const CH=[null,
@@ -465,6 +524,7 @@ function scores(room){
   for(const[tm,h]of Object.entries(room.hints?.[k]||{})){if(h.h2)t[tm]-=1;if(h.host)t[tm]-=2}
   for(const o of Object.values(room.obs?.[k]||{})){if(o.res==='verse')t[o.target]+=1;else if(o.res==='act'&&o.by==='hc')t.hc+=1}
   for(const v of Object.values(room.duel?.[k]?.votes||{})){per[v]=(per[v]||0)+1}
+  for(const[st,i]of Object.entries(room.duel?.[k]?.plays||{})){if(cardKind(c,i)==='good')per[st]=(per[st]||0)+1}
  }
  for(const a of Object.values(room.adj||{}))t[a.team]+=a.d;
  return{t,per};
@@ -572,15 +632,15 @@ function hcPanel(s){if(s.t!=='hc'||phase()!=='puzzle')return'';const k='c'+room.
  return `<div class="card"><h3>阻碍卡（本章一张）</h3><p class="note">选一队和一种阻碍。对方可以背经文化解，化解了他们加 1 星；如果他们是靠完成挑战解除的，宫廷队加 1 星。</p><form id="obF" class="row"><label>对象<select id="obT">${tg.map(t=>`<option value="${t}">${esc(TEAMS[t].n)}</option>`).join('')}</select></label><label>阻碍<select id="obK">${OBS.map((x,i)=>`<option value="${i}">${esc(x[0])}</option>`).join('')}</select></label><button class="btn">使用</button></form></div>`}
 
 function duelUI(s){const k='c'+room.ch,p=phase(),d=room.duel?.[k]||{},mine=d.plays?.['s'+me.seat];let o=`<div class="card hi"><h3>情境卡</h3><p style="font-size:19px">${esc(SIT[room.ch].t)}</p></div>`;
- if(p==='play'){o+=`<h3>从你的手牌里，出一张最合适的经文</h3><div class="hand">${hand(room,me.seat).map(i=>`<button class="vcard" type="button" data-play="${i}" aria-pressed="${mine===i}">${esc(CARDS[i][0])}<small>${esc(CARDS[i][1])}</small></button>`).join('')}</div><p class="note">每一章都会重新发牌。全场只有几个人拿到最贴切的经文，其他人要从手牌里找最接近的。时间结束前可以换牌。</p>`}
+ if(p==='play'){o+=`<h3>从你的手牌里，出一张最合适的经文</h3><div class="hand">${hand(room,me.seat).map(i=>`<button class="vcard" type="button" data-play="${i}" aria-pressed="${mine===i}">${esc(CARDS[i][0])}<small>${esc(CARDS[i][1])}</small></button>`).join('')}</div><p class="note">你的 5 张牌里，只有 1 张最贴切，3 张接近，1 张无关。出了最贴切的那张，个人星光 +1。每一章都会重新发牌。时间结束前可以换牌。</p>`}
  if(p==='vote'){const plays=Object.entries(d.plays||{}).filter(([st])=>st!=='s'+me.seat);const mv=d.votes?.['s'+me.seat];
   o+=plays.length?`<h3>投给你觉得最贴切的一张（不能投自己）</h3><div class="hand">${shuffle(plays,room.code+k).map(([st,i])=>`<button class="vcard" type="button" data-vote="${st}" aria-pressed="${mv===st}">${esc(CARDS[i][0])}<small>${esc(CARDS[i][1])}</small></button>`).join('')}</div>`:'<p class="note">没有别人出的牌。</p>'}
  if(p==='result'){o+=duelResult(k)}
  return o}
 function duelResult(k){const d=room.duel?.[k]||{};const cnt={};Object.values(d.votes||{}).forEach(v=>cnt[v]=(cnt[v]||0)+1);const st=seats(room);
  const rows=Object.entries(d.plays||{}).sort((a,b)=>(cnt[b[0]]||0)-(cnt[a[0]]||0));
- const sit=SIT[+k.slice(1)];const good=sit.good;const why=`<div class="mean"><b>为什么这几节最贴切？</b><p>${esc(sit.why)}</p><p class="note">最贴切的经文：${good.map(esc).join('、')}</p></div>`;
- return rows.length?`<table><tr><th>经文</th><th>出牌人</th><th>得票</th></tr>${rows.map(([s,i])=>`<tr><td>${good.includes(CARDS[i][1])?'<span class="okt">✦ </span>':''}${esc(CARDS[i][0])} <span class="note">${esc(CARDS[i][1])}</span></td><td>${esc(st[+s.slice(1)-1]?.n||'')}${room.players?.[s]?.name?' · '+esc(room.players[s].name):''}</td><td>${cnt[s]||0}</td></tr>`).join('')}</table>${why}`:'<p class="note">这一轮没有人出牌。</p>'+why}
+ const c=+k.slice(1),sit=SIT[c];const KL={good:'<span class="kt good">贴切</span>',close:'<span class="kt close">接近</span>',unrel:'<span class="kt unrel">无关</span>'};const why=`<div class="mean"><b>为什么贴切？</b><p>${esc(sit.why)}</p><p class="note">本章贴切的经文：${sit.good.map(esc).join('、')}</p><p class="note">出了"贴切"牌的人，个人星光 +1。</p></div>`;
+ return rows.length?`<table><tr><th>经文</th><th>出牌人</th><th>得票</th></tr>${rows.map(([s,i])=>`<tr><td>${KL[cardKind(c,i)]} ${esc(CARDS[i][0])} <span class="note">${esc(CARDS[i][1])}</span></td><td>${esc(st[+s.slice(1)-1]?.n||'')}${room.players?.[s]?.name?' · '+esc(room.players[s].name):''}</td><td>${cnt[s]||0}</td></tr>`).join('')}</table>${why}`:'<p class="note">这一轮没有人出牌。</p>'+why}
 
 function playView(){if(!room)return `<main><div class="wrap"><p>正在连接房间……</p></div></main>`;const s=myInfo();if(!s)return `<main><div class="wrap"><p class="err">号码不在本场人数里。</p><button class="btn" data-go="home">返回</button></div></main>`;
  const p=phase();const open=ls.get(revKey())==='1';let o=topbar()+'<main><div class="wrap">'+DEMO();
@@ -632,9 +692,9 @@ function hostView(){if(!room)return `<main><div class="wrap"><p>正在连接房�
  return o+'</div></main>'}
 
 function botTick(){if(!room||!room.bots||room.host!==DEV)return;const p=room.ph,c=room.ch;if(c<1||c>5||!['play','vote'].includes(p))return;const key=room.code+c+p;local.botDone=local.botDone||{};if(local.botDone[key])return;local.botDone[key]=1;
- const k='c'+c,good=SIT[c].good;setTimeout(async()=>{for(const[st,pl]of Object.entries(room.players||{})){if(pl.dev!=='bot')continue;const seat=+st.slice(1);const r=rng(room.code+st+c+p);
-  if(p==='play'){const h=hand(room,seat,c);const g=h.filter(i=>good.includes(CARDS[i][1]));const pick=g.length&&r()<.85?g[0]:h[Math.floor(r()*h.length)];await S.set('duel/'+k+'/plays/'+st,pick)}
-  else{const plays=Object.entries(room.duel?.[k]?.plays||{}).filter(([x])=>x!==st);if(!plays.length)continue;const gp=plays.filter(([,i])=>good.includes(CARDS[i][1]));const pool=gp.length&&r()<.6?gp:plays;await S.set('duel/'+k+'/votes/'+st,pool[Math.floor(r()*pool.length)][0])}}},1200)}
+ const k='c'+c;setTimeout(async()=>{for(const[st,pl]of Object.entries(room.players||{})){if(pl.dev!=='bot')continue;const seat=+st.slice(1);const r=rng(room.code+st+c+p);
+  if(p==='play'){const h=hand(room,seat,c);const g=h.filter(i=>cardKind(c,i)==='good');const pick=g.length&&r()<.6?g[0]:h[Math.floor(r()*h.length)];await S.set('duel/'+k+'/plays/'+st,pick)}
+  else{const plays=Object.entries(room.duel?.[k]?.plays||{}).filter(([x])=>x!==st);if(!plays.length)continue;const gp=plays.filter(([,i])=>cardKind(c,i)==='good');const pool=gp.length&&r()<.6?gp:plays;await S.set('duel/'+k+'/votes/'+st,pool[Math.floor(r()*pool.length)][0])}}},1200)}
 function render(){
  const act=document.activeElement;const fid=act&&act.id;const sel=act&&act.selectionStart;
  document.querySelectorAll('input,select').forEach(e=>{if(e.id)drafts[e.id]=e.value});
