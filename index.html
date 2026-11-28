@@ -37,7 +37,7 @@ a{color:var(--gold2)}
 .bar{position:sticky;top:0;z-index:20;background:rgba(22,4,10,.55);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border-bottom:1px solid var(--edge)}
 .bar .wrap{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding-block:10px}
 .bar .cd{margin-inline-start:auto;font:700 24px var(--latin);color:var(--gold2);white-space:nowrap;letter-spacing:.06em}
-main{padding:22px 0 110px}
+main{padding:22px 0 calc(140px + env(safe-area-inset-bottom))}
 /* 毛玻璃按钮 */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:16px;cursor:pointer;text-decoration:none;font:700 16px "Noto Sans SC",sans-serif;letter-spacing:.06em;
  color:#2a0711;background:linear-gradient(180deg,rgba(255,240,205,.96),rgba(214,172,98,.92));border:1px solid rgba(255,244,214,.9);
@@ -66,6 +66,7 @@ summary::after{content:"＋";float:right;color:var(--gold)}details[open] summary
 .verse{border-inline-start:2px solid var(--gold);padding:4px 0 4px 16px;margin:12px 0;font-family:var(--serif);font-size:17px;color:var(--ivory)}
 .back img+.cbf{display:none}
 .kt{display:inline-block;font:600 12px "Noto Sans SC";padding:1px 8px;border-radius:99px;margin-inline-end:4px;vertical-align:1px}.kt.good{background:rgba(120,200,140,.22);color:#a8e6b8}.kt.close{background:rgba(246,226,176,.16);color:var(--gold2)}.kt.unrel{background:rgba(255,255,255,.08);color:#bbb}
+.netdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-start:10px;vertical-align:middle}.netdot.on{background:#5fd38a;box-shadow:0 0 8px #5fd38a}.netdot.off{background:#f2c14e;box-shadow:0 0 8px #f2c14e;animation:blink 1s infinite}@keyframes blink{50%{opacity:.3}}
 .scene{font-family:var(--serif);font-size:18px;line-height:1.9;color:var(--ivory);margin:10px 0}
 .mean{background:rgba(255,255,255,.05);border:1px solid rgba(212,175,95,.25);border-radius:14px;padding:12px 14px;margin:12px 0}.mean b{color:var(--gold)}.mean p{margin:6px 0 0;line-height:1.8}
 .verse small{display:block;font:500 13px "Noto Sans SC";color:var(--gold);margin-top:4px;letter-spacing:.08em}
@@ -163,7 +164,8 @@ const FIREBASE_CONFIG = FIREBASE_SETTINGS.databaseURL && ONLINE ? FIREBASE_SETTI
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm=s=>String(s||'').replace(/[\s，。、,.!！?？"“”'‘’「」：:；;（）()]/g,'').toUpperCase();
+const TRAD={'馬':'马','內':'内','報':'报','冊':'册','權':'权','兩':'两','惡':'恶','穌':'稣','萬':'万','猶':'犹','與':'与','們':'们','獨':'独','為':'为','裡':'里','裏':'里','歲':'岁','鬥':'斗','東':'东','愛':'爱','團':'团','說':'说','禮':'礼','記':'记','經':'经','讀':'读','聖':'圣','靈':'灵','門':'门'};
+const norm=s=>String(s||'').replace(/[\s，。、,.!！?？"“”'‘’「」『』：:；;（）()]/g,'').replace(/./g,c=>TRAD[c]||c).replace(/上帝/g,'神').toUpperCase();
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]??null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}};const mem={};
 let DEV=ls.get('bn_dev');if(!DEV){DEV='d'+Math.random().toString(36).slice(2,10);ls.set('bn_dev',DEV)}
 
@@ -331,13 +333,13 @@ function hand(room,seat,ch){ch=ch||room.ch||1;const s=sitOf(ch),base=room.code+'
 
 /* ===== 章节内容 ===== */
 const CH=[null,
- {t:'应许',host:'"几百年来，神的百姓一直在等候一位应许的救主。今夜，天上和地上都开始有动静了……"请各队回到营地，读本队的剧情。',
+ {t:'应许',host:'"几百年来，神的百姓一直在等候一位应许的救主。今夜，天上和地上都开始有动静了……"请各队回到营地，读本队的剧情。（提醒大家：可以翻圣经，但不可以用搜索功能或上网查。）',
   teams:{
   mj:{scene:'加利利的小城拿撒勒，傍晚。泥砖屋里，油灯的火苗轻轻摇晃。马利亚正低头缝着嫁衣，她已经许配给木匠约瑟，再过不久就要出嫁。忽然，屋里亮起一道不属于油灯的光，一个声音说："蒙大恩的女子，我问你安，主和你同在了！"她手里的针掉在了地上。',
    verse:['到了第六个月，天使加百列奉神的差遣往加利利的一座城去，这城名叫拿撒勒，到一个童女那里，是已经许配大卫家的一个人，名叫约瑟。','路加福音 1:26-27'],
    mean:'当时的犹太人，订婚就等于有了法律上的婚约，只是还没有同住。马利亚只是一个普通的乡下少女，拿撒勒也是被人看不起的小地方。神偏偏选在这里，开始拯救世界的计划。',
    lock:{holder:'gabriel',code:'0131',ask:'先去请天使加百列来向你们"报喜"。加百列宣告完经文后，会告诉你们一个四位数暗号。',say:'马利亚，不要怕！你在神面前已经蒙恩了。你要怀孕生子，可以给他起名叫耶稣。（路加福音 1:30-31）'},
-   pz:{q:'天使说的事，应验了七百年前以赛亚的预言。请补上：『因此，主自己要给你们一个兆头，必有童女怀孕生子，给他起名叫____。』',ref:'以赛亚书 7:14',type:'text',ans:['以马内利'],h1:'马太福音 1:23 引用了这句预言。',h2:'这个名字的意思是"神与我们同在"，共四个字。',host:'以马＿＿'},
+   pz:{q:'天使说的事，应验了七百年前以赛亚的预言。请补上：『因此，主自己要给你们一个兆头，必有童女怀孕生子，给他起名叫____。』',ref:'以赛亚书 7:14',type:'text',ans:['以马内利','以玛内利'],h1:'马太福音 1:23 引用了这句预言。',h2:'这个名字的意思是"神与我们同在"，共四个字。',host:'以马＿＿'},
    ch:{q:'约瑟发现马利亚怀了孕。他是个义人，不愿意明明地羞辱她。你们怎么做？',o:['暗暗地把她休了，安静地处理','听天使在梦中说的话，把马利亚娶过来'],ok:1,v:'马太福音 1:19-24：约瑟本想暗暗地把她休了；但天使在梦中向他显现，他醒了，就遵着主使者的吩咐，把妻子娶过来。'}},
   sh:{scene:'伯利恒城外的山坡，夜风很冷。几个牧羊人围着一小堆火，羊群在石圈里挤成一团。远处城里的灯一盏一盏熄了。年长的牧人拨了拨火，说起祖先大卫小时候也在这片山坡放羊，说起先知应许的那位君王……',
    verse:['因有一婴孩为我们而生，有一子赐给我们；政权必担在他的肩头上。','以赛亚书 9:6'],
@@ -357,7 +359,7 @@ const CH=[null,
   hc:{scene:'耶路撒冷，希律的王宫。大理石柱间灯火通明，宴会还没散。罗马信使送来皇帝的公文。希律读完，眉头皱了起来。他不是大卫的后裔，是靠罗马扶持才坐上王位的，最怕听到"真正的犹太人之王"这几个字。',
    verse:['当那些日子，凯撒奥古斯都有旨意下来，叫天下人民都报名上册。','路加福音 2:1'],
    mean:'希律王是以东人，被罗马封为"犹太人的王"。他非常多疑，为了保住王位，连自己的妻子和几个儿子都杀了。罗马的人口普查本来是为了收税，却在神的安排下，把约瑟和马利亚带到了伯利恒。',
-   pz:{q:'公文上写：『当那些日子，凯撒奥古斯都有旨意下来，叫天下人民都____。』（填四个字）',ref:'路加福音 2:1',type:'text',ans:['报名上册'],h1:'路加福音 2:1。',h2:'和登记户口有关。',host:'报名＿＿'},
+   pz:{q:'公文上写：『当那些日子，凯撒奥古斯都有旨意下来，叫天下人民都____。』（填四个字）',ref:'路加福音 2:1',type:'text',ans:['报名上册','报名','登记'],h1:'路加福音 2:1。',h2:'和登记户口有关。',host:'报名＿＿'},
    ch:{q:'宫里有人说，各地百姓在传"弥赛亚要来"的预言。希律王怎么回应？',o:['不以为意，继续享乐','派人暗中留意，有消息立刻报告'],ok:1,v:'马太福音 2:3：希律王听见了，就心里不安。希律害怕失去王位，这正是故事里"拒绝耶稣的心"。'}}
   },
   acts:{zechariah:'本章你只能用手势和写字跟队友交流（路加福音 1:20-22）。'}},
@@ -368,7 +370,7 @@ const CH=[null,
    verse:['约瑟也从加利利的拿撒勒城上犹太去，到了大卫的城，名叫伯利恒，因他本是大卫一族一家的人，要和他所聘之妻马利亚一同报名上册。那时马利亚的身孕已经重了。','路加福音 2:4-5'],
    mean:'按照罗马的规定，人要回到祖籍报名。约瑟是大卫王的后代，所以必须回大卫的家乡伯利恒。七百年前，先知弥迦早已预言弥赛亚会生在伯利恒。皇帝的一道命令，成全了神的话。',
    lock:{holder:'HOST',code:'0204',ask:'全队搭着肩绕场一圈，走到主持人那里"报名上册"。主持人会给你们暗号。',say:'请这一队说出他们是哪一族的人、要回哪一座城。'},
-   pz:{q:'先知弥迦预言：『伯利恒以法他啊，你在犹大诸城中为小，将来必有一位从你那里出来，在以色列中为我____。』（填四个字）',ref:'弥迦书 5:2',type:'text',ans:['作掌权的'],h1:'弥迦书 5:2。',h2:'和"统治、管理"有关，第一个字是"作"。',host:'作掌＿＿'},
+   pz:{q:'先知弥迦预言：『伯利恒以法他啊，你在犹大诸城中为小，将来必有一位从你那里出来，在以色列中为我____。』（填四个字）',ref:'弥迦书 5:2',type:'text',ans:['作掌权的','掌权的','掌权者','作掌权者','掌权'],h1:'弥迦书 5:2。',h2:'和"统治、管理"有关，第一个字是"作"。',host:'作掌＿＿'},
    ch:{q:'走到半路，马利亚很累了，前面还有好几天的路。你们怎么做？',o:['先回拿撒勒，等孩子生了再去报名','放慢脚步，互相扶持，继续往伯利恒走'],ok:1,v:'路加福音 2:4-5：他们一同上伯利恒去。顺服皇帝的命令看起来很不方便，却正是神成就预言的方法。'}},
   sh:{scene:'又是一个寻常的夜。一只小羊不见了，年轻的牧人提着火把在乱石间找了很久，终于在荆棘丛里找到它，把它扛在肩上回来。大家笑着说："真像大卫王小时候。"',
    verse:['耶和华是我的牧者，我必不致缺乏。','诗篇 23:1'],
@@ -379,7 +381,7 @@ const CH=[null,
    verse:['我们在东方看见他的星，特来拜他。','马太福音 2:2'],
    mean:'从波斯或巴比伦到耶路撒冷，大约一千多公里，骑骆驼要走好几个月。博士们是外邦人，不是犹太人，却比许多犹太人更认真地寻找弥赛亚。这表示耶稣是为全世界的人而来。',
    lock:{holder:'angel',code:'0202',ask:'请天使队的"主的使者"用星星模式带你们在场地里走一圈。星停下时全队定格，天使会告诉你们暗号。',say:'举着星星模式的手机，带博士队在场地里走一圈，停下时请他们全队定格。'},
-   pz:{q:'星图上有一行密语：把三节经文的"章"数加起来，就是你们还要走的天数——马太福音 2:2、路加福音 2:10、以赛亚书 9:6。（填阿拉伯数字）',ref:'星图密语',type:'text',ans:['13'],h1:'只加"章"，不加"节"。',h2:'2 + 2 + 9',host:'答案是十几'},
+   pz:{q:'星图上有一行密语：把三节经文的"章"数加起来，就是你们还要走的天数——马太福音 2:2、路加福音 2:10、以赛亚书 9:6。（填阿拉伯数字）',ref:'星图密语',type:'text',ans:['13','十三'],h1:'只加"章"，不加"节"。',h2:'2 + 2 + 9',host:'答案是十几'},
    ch:{q:'干粮快吃完了，有人想回家。你们怎么做？',o:['回家吧，也许只是一颗普通的星','继续跟着星走'],ok:1,v:'马太福音 2:9-10：在东方所看见的那星忽然在他们前头行，直行到小孩子的地方，就在上头停住了。他们看见那星，就大大地欢喜。'}},
   an:{scene:'天使们看着那条从拿撒勒往南的路：一对年轻夫妻、一头小驴，在报名的人群中毫不起眼。可是全天上都在注视着他们。',
    verse:['因他要为你吩咐他的使者，在你行的一切道路上保护你。','诗篇 91:11'],
@@ -389,7 +391,7 @@ const CH=[null,
   hc:{scene:'王宫里，探子跪下报告："陛下，城里来了一群东方的博士，骑着骆驼，带着宝物，到处问：生下来作犹太人之王的在哪里？"希律手里的金杯停在了半空。',
    verse:['希律王听见了，就心里不安；耶路撒冷合城的人也都不安。','马太福音 2:3'],
    mean:'"合城的人也都不安"，因为大家都知道希律一不高兴就会杀人。一个婴孩的消息，就让最有权力的王坐立不安。耶稣还没长大，就已经让世上的权力感到威胁。',
-   pz:{q:'希律要知道"星是什么时候出现的"，好推算孩子的年纪。他后来下令杀伯利恒几岁以内的男孩？（填阿拉伯数字）',ref:'马太福音 2:16',type:'text',ans:['2','两','二'],h1:'马太福音 2:16。',h2:'是照着他向博士仔细查问的时候算的。',host:'一个小于 3 的数字'},
+   pz:{q:'希律要知道"星是什么时候出现的"，好推算孩子的年纪。他后来下令杀伯利恒几岁以内的男孩？（填阿拉伯数字）',ref:'马太福音 2:16',type:'text',ans:['2','两','二','2岁','两岁','二岁'],h1:'马太福音 2:16。',h2:'是照着他向博士仔细查问的时候算的。',host:'一个小于 3 的数字'},
    ch:{q:'希律想马上派兵去搜城。你们怎么建议？',o:['立刻派兵大规模搜查','先假装友善，召见博士，套出消息'],ok:1,v:'马太福音 2:7-8：希律暗暗地召了博士来，细问那星是什么时候出现的……说："寻到了，就来报信，我也好去拜他。"这是希律的诡计。'}}
   },
   acts:{mary:'动作关卡：全队搭着肩绕场一圈，走到主持人那里"报名上册"。',joseph:'动作关卡：带领全队搭着肩绕场一圈，走到主持人那里"报名上册"。',mg1:'动作关卡：跟着天使手机上的星走，星停下时全队定格。'}},
@@ -400,13 +402,13 @@ const CH=[null,
    verse:['就生了头胎的儿子，用布包起来，放在马槽里，因为客店里没有地方。','路加福音 2:7'],
    mean:'当时的"客店"可能是民宅的客房，也可能是旅客歇脚的院子。马槽是喂牲口的石槽或木槽。万王之王出生时，没有一张床，只有喂牲口的槽。神选择用最卑微的方式来到人间。',
    lock:{holder:'mg1',code:'0506',ask:'先去问东方博士·黄金："你们知道基督要生在哪里吗？"他会告诉你们暗号。',say:'马利亚与约瑟队来问你基督要生在哪里时，告诉他们："在犹太的伯利恒。"（马太福音 2:5）'},
-   pz:{q:'约翰福音这样形容这一幕：『他到自己的地方来，自己的人倒不____他。』（填两个字）',ref:'约翰福音 1:11',type:'text',ans:['接待'],h1:'约翰福音 1:11。',h2:'意思和"欢迎、收留"相近。',host:'接＿'},
+   pz:{q:'约翰福音这样形容这一幕：『他到自己的地方来，自己的人倒不____他。』（填两个字）',ref:'约翰福音 1:11',type:'text',ans:['接待','接纳'],h1:'约翰福音 1:11。',h2:'意思和"欢迎、收留"相近。',host:'接＿'},
    ch:{q:'所有的客店都满了，阵痛越来越近。你们怎么做？',o:['再往别的城走走看','接受那个简陋的牲口棚'],ok:1,v:'路加福音 2:7：因为客店里没有地方，他们就在放牲口的地方安顿。耶稣一生都和卑微的人在一起，从出生就开始了。'}},
   sh:{scene:'半夜，羊群忽然安静下来。接着，整片山坡被一道比白天还亮的光照满。牧羊人吓得趴在地上，连头都不敢抬。光里站着一位天使……',
    verse:['忽然有主的使者站在他们旁边，主的荣光四面照着他们；牧羊的人就甚惧怕。','路加福音 2:9'],
    mean:'"主的荣光"在旧约里是神同在的光辉，曾经充满会幕和圣殿。几百年来，以色列人没有再看见这荣光，如今它却首先出现在一群牧羊人中间。',
    lock:{holder:'angel',code:'0210',ask:'等天使队的"主的使者"来到你们营地宣告好消息，才会拿到暗号。',say:'不要惧怕！我报给你们大喜的信息，是关乎万民的。（路加福音 2:10）'},
-   pz:{q:'天使说：『因今天在大卫的城里，为你们生了____，就是主基督。』（填两个字）',ref:'路加福音 2:11',type:'text',ans:['救主'],h1:'路加福音 2:11。',h2:'意思是"拯救人的那一位"。',host:'救＿'},
+   pz:{q:'天使说：『因今天在大卫的城里，为你们生了____，就是主基督。』（填两个字）',ref:'路加福音 2:11',type:'text',ans:['救主','救世主'],h1:'路加福音 2:11。',h2:'意思是"拯救人的那一位"。',host:'救＿'},
    ch:{q:'天使的光消失了，四周又是黑夜。你们怎么做？',o:['当作一场梦，继续睡觉','立刻起身，往伯利恒去看'],ok:1,v:'路加福音 2:15：牧羊的人彼此说："我们往伯利恒去，看看所成的事，就是主所指示我们的。"'}},
   mg:{scene:'耶路撒冷的王宫金碧辉煌。希律王笑容满面地接待博士，却一直追问星是什么时候出现的。他转身召来祭司长和文士："基督当生在哪里？"文士们翻开古卷……这是一道难关。',
    verse:['他们回答说："在犹太的伯利恒。因为有先知记着说……"','马太福音 2:5'],
@@ -431,7 +433,7 @@ const CH=[null,
   mj:{scene:'牲口棚里有干草和牲口的气味，一盏小油灯照着。夜深了，一声婴儿的哭声划破了寂静。马利亚用布把孩子一圈圈包好，轻轻放进马槽。约瑟跪在一旁，久久说不出话。',
    verse:['她将要生一个儿子，你要给他起名叫耶稣，因他要将自己的百姓从罪恶里救出来。','马太福音 1:21'],
    mean:'"耶稣"这个名字的意思是"耶和华拯救"。这个躺在马槽里的婴孩，来到世上是为了把人从罪中救出来。圣诞的中心，就是这位救主。',
-   pz:{q:'天使说，这孩子要起名叫耶稣，因他要将自己的百姓从____里救出来。（填两个字）',ref:'马太福音 1:21',type:'text',ans:['罪恶'],h1:'马太福音 1:21。',h2:'是人最需要被拯救脱离的东西。',host:'罪＿'},
+   pz:{q:'天使说，这孩子要起名叫耶稣，因他要将自己的百姓从____里救出来。（填两个字）',ref:'马太福音 1:21',type:'text',ans:['罪恶','罪'],h1:'马太福音 1:21。',h2:'是人最需要被拯救脱离的东西。',host:'罪＿'},
    ch:{q:'半夜，一群牧羊人来敲门，说要看婴孩。你们怎么做？',o:['夜深了，请他们明天再来','欢迎他们进来看看孩子'],ok:1,v:'路加福音 2:16：他们就急忙去了，寻见马利亚和约瑟，又有那婴孩卧在马槽里。'}},
   sh:{scene:'牧羊人提着火把，在伯利恒的小巷里奔跑，一间间牲口棚去找。终于，在一个透出微光的棚子里，他们看见了：一个婴孩，包着布，卧在马槽里，正如天使所说的。',
    verse:['你们要看见一个婴孩，包着布，卧在马槽里，那就是记号了。','路加福音 2:12'],
@@ -452,7 +454,7 @@ const CH=[null,
   hc:{scene:'几天过去了，博士没有回来。探子回报："他们从别的路回东方去了。"希律把金杯摔在地上，大殿里一片死寂。',
    verse:['希律见自己被博士愚弄，就大大发怒。','马太福音 2:16'],
    mean:'希律接着下令杀害伯利恒两岁以内的男孩，这是圣诞故事里最黑暗的一幕。它提醒我们：耶稣来到的世界充满罪恶和暴力，这正是他要来拯救的世界。',
-   pz:{q:'希律见自己被谁愚弄，就大大发怒？（填两个字）',ref:'马太福音 2:16',type:'text',ans:['博士'],h1:'马太福音 2:16。',h2:'就是从东方来的那些人。',host:'博＿'},
+   pz:{q:'希律见自己被谁愚弄，就大大发怒？（填两个字）',ref:'马太福音 2:16',type:'text',ans:['博士','博士们','东方博士','东方的博士'],h1:'马太福音 2:16。',h2:'就是从东方来的那些人。',host:'博＿'},
    ch:{q:'博士没有回来。按圣经的记载，希律做了什么选择？',o:['承认这位新王，放下自己的王位','大大发怒，用暴力保住王位'],ok:1,v:'马太福音 2:16：这是希律真实的选择。想一想：若是你，会怎么面对这位威胁到"你的王位"的耶稣？'}}
   },
   acts:{sh1:'动作关卡：全队照着记号走到场地中央的"马槽"（主持人身边）。',gabriel:'带全场站起来，齐声宣告路加福音 2:14。'}},
@@ -462,23 +464,23 @@ const CH=[null,
   mj:{scene:'马利亚看着熟睡的孩子，回想这一年：天使的话、约瑟的梦、漫长的旅途、客店的拒绝、牧人的来访、博士的礼物……她把这一切都存在心里。',
    verse:['马利亚却把这一切的事存在心里，反复思想。','路加福音 2:19'],
    mean:'圣诞的意义，需要像马利亚一样，安静下来反复思想。今晚走过的每一章，都是神一步一步成就应许的过程。',
-   pz:{q:'最后的关键词：天使说这孩子要起名叫什么？（两个字）',ref:'马太福音 1:21',type:'text',ans:['耶稣'],h1:'路加福音 1:31。',h2:'意思是"耶和华拯救"。',host:'耶＿'}},
+   pz:{q:'最后的关键词：天使说这孩子要起名叫什么？（两个字）',ref:'马太福音 1:21',type:'text',ans:['耶稣','耶稣基督'],h1:'路加福音 1:31。',h2:'意思是"耶和华拯救"。',host:'耶＿'}},
   sh:{scene:'牧羊人回到野地，一路上逢人就说。羊群还是那群羊，夜还是那样冷，可是他们的心再也不一样了。',
    verse:['牧羊的人回去了，因所听见所看见的一切事，正如天使向他们所说的，就归荣耀与神，赞美他。','路加福音 2:20'],
    mean:'好消息改变的不是环境，而是人。牧羊人回到同样的生活，却带着全新的喜乐。',
-   pz:{q:'最后的关键词：天使报的是『大喜的信息，是关乎____的』。（填两个字）',ref:'路加福音 2:10',type:'text',ans:['万民'],h1:'路加福音 2:10。',h2:'意思是"所有的人"。',host:'万＿'}},
+   pz:{q:'最后的关键词：天使报的是『大喜的信息，是关乎____的』。（填两个字）',ref:'路加福音 2:10',type:'text',ans:['万民','万人'],h1:'路加福音 2:10。',h2:'意思是"所有的人"。',host:'万＿'}},
   mg:{scene:'回东方的路很长，但博士们心里满了喜乐。他们走了几千里路，只为了跪在一个孩子面前。',
    verse:['那生下来作犹太人之王的在哪里？','马太福音 2:2'],
    mean:'外邦的博士称他为"犹太人之王"，后来十字架上的牌子也写着"犹太人的王"（约翰福音 19:19）。从出生到十字架，他都是王。',
-   pz:{q:'最后的关键词：博士称这孩子是什么？『那生下来作____的在哪里？』（五个字）',ref:'马太福音 2:2',type:'text',ans:['犹太人之王'],h1:'马太福音 2:2。',h2:'是一个君王的称号。',host:'犹太人之＿'}},
+   pz:{q:'最后的关键词：博士称这孩子是什么？『那生下来作____的在哪里？』（五个字）',ref:'马太福音 2:2',type:'text',ans:['犹太人之王','犹太人的王','犹太王'],h1:'马太福音 2:2。',h2:'是一个君王的称号。',host:'犹太人之＿'}},
   an:{scene:'天上再一次响起赞美。神的计划完成了第一步：神亲自来到人间，和人住在一起。',
    verse:['必有童女怀孕生子，人要称他的名为以马内利。（以马内利翻出来就是"神与我们同在"。）','马太福音 1:23'],
    mean:'这就是圣诞的意义：不是人努力爬上天，而是神降卑来到我们中间。',
-   pz:{q:'最后的关键词："以马内利"翻出来是什么意思？（六个字）',ref:'马太福音 1:23',type:'text',ans:['神与我们同在'],h1:'马太福音 1:23。',h2:'讲的是神和人的距离。',host:'神与我们＿＿'}},
+   pz:{q:'最后的关键词："以马内利"翻出来是什么意思？（六个字）',ref:'马太福音 1:23',type:'text',ans:['神与我们同在','神和我们同在','神同我们在一起','神与我们在一起'],h1:'马太福音 1:23。',h2:'讲的是神和人的距离。',host:'神与我们＿＿'}},
   hc:{scene:'王宫依旧金碧辉煌，但希律再也睡不安稳。不久之后，他就死了，拼命想保住的王位终究没有保住。',
    verse:['希律死了以后，有主的使者在埃及向约瑟梦中显现。','马太福音 2:19'],
    mean:'希律想保住的王位最终还是失去了，而那个他想除掉的婴孩，成了永远的王。',
-   pz:{q:'最后的关键词：『神爱世人，甚至将他的____赐给他们。』（填三个字）',ref:'约翰福音 3:16',type:'text',ans:['独生子'],h1:'约翰福音 3:16。',h2:'神把最宝贵的给了世人。',host:'独生＿'}}
+   pz:{q:'最后的关键词：『神爱世人，甚至将他的____赐给他们。』（填三个字）',ref:'约翰福音 3:16',type:'text',ans:['独生子','独生爱子','独子'],h1:'约翰福音 3:16。',h2:'神把最宝贵的给了世人。',host:'独生＿'}}
   },
   acts:{}}
 ];
@@ -533,7 +535,9 @@ function scores(room){
 /* ===== 状态 ===== */
 let S=null,room=null,me=null,view='home',drafts={},local={};
 function go(v){view=v;render()}
-async function connect(code){if(S)S.off();S=await sync(code);S.on(r=>{room=r?{...r,code}:null;render()})}
+async function connect(code){if(S)S.off();S=await sync(code);S.on(r=>{room=r?{...r,code}:null;render()});
+ if(FIREBASE_CONFIG&&fbdb&&!local.netOn){local.netOn=1;fbdb.ref('.info/connected').on('value',x=>{local.online=!!x.val();const d=$('#netdot');if(d){d.className='netdot '+(local.online?'on':'off');d.title=local.online?'已联网':'断线，重连中……'}})}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&FIREBASE_CONFIG&&window.firebase&&fbdb){try{firebase.database().goOnline()}catch(e){}}});
 const rm=()=>room;
 const phase=()=>room?(room.ch===0?'lobby':room.ch>5?'finale':room.ph):null;
 
@@ -568,17 +572,17 @@ function setBg(){const wide=view==='host'||innerWidth>900;const src=IMG+(wide?'b
 const DEMO=()=>FIREBASE_CONFIG?'':`<div class="demo">演示模式：这个网址不会联网，只有同一部设备、同一个浏览器里的画面会同步。多部手机一起玩，请用 https://kokwei08260826-droid.github.io/bethlehem-night/ 开房间。</div>`;
 function cd(){if(!room?.end)return'';const s=Math.max(0,Math.round((room.end-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function topbar(){const p=phase();const lab=p==='lobby'?'等待开始':p==='finale'?'尾声':'第'+room.ch+'章 '+CH[room.ch].t+' · '+PH.find(x=>x[0]===p)[1];
- return `<div class="bar"><div class="wrap"><span class="latin">Room ${esc(room.code)}</span><span>${esc(lab)}</span><span class="cd" id="cd">${cd()}</span></div></div>`}
+ return `<div class="bar"><div class="wrap"><span class="latin">Room ${esc(room.code)}</span><span>${esc(lab)}</span><span class="cd" id="cd">${cd()}</span>${FIREBASE_CONFIG?`<span class="netdot ${local.online===false?'off':'on'}" id="netdot" title="${local.online===false?'断线，重连中……':'已联网'}"></span>`:''}</div></div>`}
 
 function home(){return `<header class="hero"><div class="wrap"><span class="cstar" style="color:#ffe9b0">${STAR}</span><div class="latin">Bethlehem Night · A Christmas Journey</div><h1 class="goldtext">伯利恒之夜</h1><p>一场 8 到 20 多人的圣诞沉浸式桌游。四支队伍各走一条通往伯利恒的路，解开预言、做出抉择、以经文对决，最后在马槽前相遇。</p></div></header>
 <main><div class="wrap">${DEMO()}
-<div class="card hi"><div class="latin">Join</div><h2>加入游戏</h2><p class="note">向主持人要<b>房间码</b>和你的<b>号码</b>。</p>
-<form id="joinF" class="row"><label>房间码<input id="jcode" class="code-in" maxlength="4" autocomplete="off" placeholder="ABCD"></label><label>我的号码<input id="jseat" type="number" inputmode="numeric" min="1" max="30" style="width:6em"></label><label>名字（可不填）<input id="jname" maxlength="12" style="width:9em"></label><button class="btn">进入伯利恒</button></form>
+<div class="card hi"><div class="latin">Join</div><h2>加入游戏</h2><p class="note">扫主持人的二维码，或输入<b>房间码</b>，系统会自动给你一个号码和角色。</p>
+<form id="joinF" class="row"><label>房间码<input id="jcode" class="code-in" maxlength="4" autocomplete="off" placeholder="ABCD"></label><label>号码（换手机才要填）<input id="jseat" type="number" inputmode="numeric" min="1" max="30" style="width:6em"></label><label>名字（可不填）<input id="jname" maxlength="12" style="width:9em"></label><button class="btn">进入伯利恒</button></form>
 <p class="err" id="jerr"></p></div>
-<div class="card"><div class="latin">Host</div><h2>我是主持人</h2><p class="note">建立房间，选好当天人数，让大家扫码加入。</p><div class="row"><label>人数<input id="hcount" type="number" min="8" max="30" value="12" style="width:6em"></label><button class="btn" id="mkroom" type="button">建立房间</button>${ls.get('bn_host')?`<button class="btn ghost" id="rehost" type="button">回到房间 ${esc(ls.get('bn_host'))}</button>`:''}</div><p class="err" id="herr"></p></div>
+<div class="card"><div class="latin">Host</div><h2>我是主持人</h2><p class="note">建立房间，选好当天人数，让大家扫码加入。</p><div class="row"><label>人数<input id="hcount" type="number" min="8" max="30" value="12" style="width:6em"></label><button class="btn" id="mkroom" type="button">建立房间</button>${ls.get('bn_host')?`<button class="btn ghost" id="rehost" type="button">回到房间 ${esc(ls.get('bn_host'))}</button>`:''}</div><p class="err" id="herr"></p><details style="margin-top:10px"><summary class="note">接管主持（主持手机没电或换设备时）</summary><form id="takeF" class="row" style="margin-top:8px"><label>房间码<input id="tcode" class="code-in" maxlength="4" autocomplete="off" placeholder="ABCD"></label><label>主持密码<input id="tpin" inputmode="numeric" maxlength="4" style="width:6em"></label><button class="btn ghost">接管</button></form><p class="err" id="terr"></p></details></div>
 <details class="card"><summary><b>怎么玩？</b></summary>${RULES}</details>
 </div></main>`}
-const RULES=`<ol><li>主持人建立房间，每人用手机进入，输入房间码和号码，领到自己的角色和小队。</li><li>游戏共五章。每章有三段：<b>剧情</b>（读本队的故事）、<b>解谜与抉择</b>（解开预言谜题，再做一个剧情选择）、<b>经文对决</b>（每人出一张最合适的经文卡，大家投票）。</li><li>有些谜题被锁住，要走到别队，请对方用角色身份宣告经文，拿到暗号才能解开。</li><li>解谜得 3 颗星，最先解开再加 1；抉择合乎经文加 1；用提示二扣 1，主持人提示扣 2。经文对决每得一票，个人加 1 颗星。</li><li>14 人以上会有"希律宫廷队"：他们可以对别队使用阻碍卡。被阻碍的队伍可以说"经上记着说"，当场背出一节相关经文来化解，还能加 1 颗星。</li><li>第五章大家走到场地中央的"马槽"汇合，点亮伯利恒之星。</li></ol>`;
+const RULES=`<ol><li>主持人建立房间，每人用手机进入，输入房间码和号码，领到自己的角色和小队。</li><li>游戏共五章。每章有三段：<b>剧情</b>（读本队的故事）、<b>解谜与抉择</b>（解开预言谜题，再做一个剧情选择）、<b>经文对决</b>（每人出一张最合适的经文卡，大家投票）。</li><li>有些谜题被锁住，要走到别队，请对方用角色身份宣告经文，拿到暗号才能解开。</li><li>解谜得 3 颗星，最先解开再加 1；抉择合乎经文加 1；用提示二扣 1，主持人提示扣 2。经文对决每得一票，个人加 1 颗星。</li><li><b>可以翻圣经</b>（纸本，或圣经 App 的书卷目录），但<b>不可以用搜索功能或上网查</b>。</li><li>14 人以上会有"希律宫廷队"：他们可以对别队使用阻碍卡。被阻碍的队伍可以说"经上记着说"，当场背出一节相关经文来化解，还能加 1 颗星。</li><li>第五章大家走到场地中央的"马槽"汇合，点亮伯利恒之星。</li></ol>`;
 
 function myInfo(){const st=seats(room);return st[me.seat-1]}
 const revKey=()=>'bn_rev_'+room.code+'_'+me.seat;
@@ -644,7 +648,7 @@ function duelResult(k){const d=room.duel?.[k]||{};const cnt={};Object.values(d.v
 
 function playView(){if(!room)return `<main><div class="wrap"><p>正在连接房间……</p></div></main>`;const s=myInfo();if(!s)return `<main><div class="wrap"><p class="err">号码不在本场人数里。</p><button class="btn" data-go="home">返回</button></div></main>`;
  const p=phase();const open=ls.get(revKey())==='1';let o=topbar()+'<main><div class="wrap">'+DEMO();
- if(p==='lobby'){o+=`<div style="text-align:center"><div class="latin">Your Role</div><h2>${open?'你的身份':'你的身份卡'}</h2>${open?'':'<p class="note">确认旁边没人在看，点一下卡牌翻开。</p>'}</div>${tcard(s,false)}<div id="sec-id">${open?cardInfo(s):''}</div><div class="card" id="sec-task"><h3>等待主持人开始</h3><p>读完你的身份卡，等主持人开始第一章。</p></div><details class="card"><summary><b>怎么玩？</b></summary>${RULES}</details><div id="sec-rank"></div>`}
+ if(p==='lobby'){o+=`<div style="text-align:center"><div class="latin">Your Role</div><h2>${open?'你的身份':'你的身份卡'}</h2>${open?'':'<p class="note">确认旁边没人在看，点一下卡牌翻开。</p>'}</div>${tcard(s,false)}<div id="sec-id">${open?cardInfo(s):''}</div><div class="card" id="sec-task"><h3>等待主持人开始</h3><p>你的号码是 <b class="goldtext" style="font-size:22px">${me.seat}</b> 号。换手机重新进入时要填这个号码。</p><p>读完你的身份卡，等主持人开始第一章。</p></div><details class="card"><summary><b>怎么玩？</b></summary>${RULES}</details><div id="sec-rank"></div>`}
  else if(p==='finale'){o+=finale()}
  else{const d=CH[room.ch].teams[s.t];const act=CH[room.ch].acts?.[s.id];
   o+='<div id="sec-task"></div>'+obsBanner(s.t);
@@ -674,7 +678,7 @@ function hostView(){if(!room)return `<main><div class="wrap"><p>正在连接房�
  if(room.host!==DEV)return `<main><div class="wrap"><p class="err">你不是这个房间的主持人。</p><button class="btn" data-go="home">返回</button></div></main>`;
  const p=phase(),k='c'+room.ch,st=seats(room);const url=location.origin+location.pathname+'?room='+room.code;
  let o=topbar()+'<main><div class="wrap">'+DEMO();
- o+=`<div class="grid2"><div class="card"><p class="note">房间码</p><div class="codebig">${esc(room.code)}</div><p class="note">${room.count} 人场${hasHC(room)?'，有希律宫廷队':'，没有宫廷队（可用宫廷事件）'}</p></div><div class="card"><p class="note">扫码加入</p><div class="qr" id="qr"></div><p class="note" style="overflow-wrap:anywhere">${esc(url)}</p></div></div>`;
+ o+=`<div class="grid2"><div class="card"><p class="note">房间码</p><div class="codebig">${esc(room.code)}</div><p class="note">${room.count} 人场${hasHC(room)?'，有希律宫廷队':'，没有宫廷队（可用宫廷事件）'}</p>${room.pin?`<p class="note">主持密码：<b>${esc(room.pin)}</b>（只给协助的同工。主持手机没电时，用另一部设备在首页按"接管主持"）</p>`:''}</div><div class="card"><p class="note">扫码加入</p><div class="qr" id="qr"></div><p class="note" style="overflow-wrap:anywhere">${esc(url)}</p></div></div>`;
  o+=`<div class="card hi"><h3>${p==='lobby'?'准备开始':p==='finale'?'尾声':'第'+room.ch+'章 '+esc(CH[room.ch].t)+' · '+esc(PH.find(x=>x[0]===p)[1])}</h3>${p!=='lobby'&&p!=='finale'&&p==='story'?`<p><b>主持词：</b>${esc(CH[room.ch].host)}</p>`:''}${p==='lobby'?'<p>等大家都进来、坐到各队营地，再按"下一步"开始第一章。</p>':''}
  <div class="row"><button class="btn ghost" id="prev" type="button">上一步</button><button class="btn" id="next" type="button">下一步</button>${room.end?`<button class="btn ghost sm" id="add60" type="button">倒数加 1 分钟</button>`:''}<button class="btn ghost sm" id="bigOn" type="button">大屏模式（投到电视）</button></div></div>`;
  if(p==='puzzle'){const lk=Object.entries(CH[room.ch].teams).filter(([t,d])=>d.lock&&activeTeams(room).includes(t));if(lk.length)o+=`<div class="card hi"><h3>本章暗号</h3>${lk.map(([t,d])=>`<p><b>${esc(TEAMS[t].n)}</b>：${d.lock.holder==='HOST'?'<span class="okt">由你给</span>':'由'+esc(role(d.lock.holder).n)+'给'} · 暗号 <b>${esc(d.lock.code)}</b><br><span class="note">${esc(d.lock.holder==='HOST'?d.lock.say:d.lock.ask)}</span></p>`).join('')}</div>`;o+=`<div class="card"><h3>各队进度</h3><table><tr><th>队伍</th><th>谜题</th><th>抉择</th><th>提示</th><th>操作</th></tr>${activeTeams(room).map(t=>{const d=CH[room.ch].teams[t];const sv=room.solved?.[k]?.[t];const ch=room.choices?.[k]?.[t];const h=room.hints?.[k]?.[t]||{};
@@ -712,15 +716,23 @@ function bind(){
  on('[data-go]','click',e=>go(e.currentTarget.dataset.go));
   const tp=$('#toPlay');if(tp)tp.onclick=()=>{view='play';render();scrollTo(0,0)};
   const th=$('#toHost');if(th)th.onclick=()=>{view='host';render();scrollTo(0,0)};
- const jf=$('#joinF');if(jf)jf.onsubmit=async e=>{e.preventDefault();const code=$('#jcode').value.trim().toUpperCase(),seat=parseInt($('#jseat').value,10),name=$('#jname').value.trim();const er=$('#jerr');
+ const jf=$('#joinF');if(jf)jf.onsubmit=async e=>{e.preventDefault();const code=$('#jcode').value.trim().toUpperCase(),name=$('#jname').value.trim();let seat=parseInt($('#jseat').value,10);const er=$('#jerr');
   if(!/^[A-Z]{4}$/.test(code)){er.textContent='房间码是 4 个英文字母。';return}
   er.textContent='连接中……';try{const sy=await sync(code);const r=await sy.get();if(!r){er.textContent='找不到这个房间，请再确认房间码。';return}
+  if(!seat){const mine=Object.entries(r.players||{}).find(([,p])=>p&&p.dev===DEV);
+   if(mine){seat=+mine[0].slice(1)}else{for(let i=1;i<=r.count;i++){if(r.players?.['s'+i])continue;if(await sy.setIfAbsent('players/s'+i,{dev:DEV,name,at:Date.now()})){seat=i;break}}}
+   if(!seat){er.textContent='这个房间已经满了，请找主持人。';return}}
   if(!(seat>=1&&seat<=r.count)){er.textContent='号码要在 1 到 '+r.count+' 之间。';return}
-  const ex=r.players?.['s'+seat];if(ex&&ex.dev!==DEV&&!local.force){er.textContent='这个号码已经有人用了。如果是你换了手机，再按一次"进入"。';local.force=true;return}
+  const ex=(await sy.get()).players?.['s'+seat];if(ex&&ex.dev!==DEV&&!local.force){er.textContent='这个号码已经有人用了。如果是你换了手机，再按一次"进入"。';local.force=true;return}
   local.force=false;await sy.set('players/s'+seat,{dev:DEV,name,at:Date.now()});me={code,seat};ls.set('bn_me',JSON.stringify(me));drafts={};view='play';await connect(code)}catch(x){er.textContent='连接失败：'+(x&&x.message||x)}};
  const mk=$('#mkroom');if(mk)mk.onclick=async()=>{const n=parseInt($('#hcount').value,10);if(!(n>=8&&n<=30)){$('#herr').textContent='人数要在 8 到 30 之间。';return}
   const L='ABCDEFGHJKLMNPQRSTUVWXYZ';let code='';for(let i=0;i<4;i++)code+=L[Math.floor(Math.random()*L.length)];
-  try{const sy=await sync(code);await sy.create({count:n,host:DEV,ch:0,ph:'story',created:Date.now()});ls.set('bn_host',code);view='host';await connect(code)}catch(x){$('#herr').textContent='建立失败：'+(x&&x.message||x)}};
+  try{const sy=await sync(code);await sy.create({count:n,host:DEV,pin:String(1000+Math.floor(Math.random()*9000)),ch:0,ph:'story',created:Date.now()});ls.set('bn_host',code);view='host';await connect(code)}catch(x){$('#herr').textContent='建立失败：'+(x&&x.message||x)}};
+ const tf=$('#takeF');if(tf)tf.onsubmit=async e=>{e.preventDefault();const code=$('#tcode').value.trim().toUpperCase(),pin=$('#tpin').value.trim(),er=$('#terr');
+  if(!/^[A-Z]{4}$/.test(code)){er.textContent='房间码是 4 个英文字母。';return}
+  er.textContent='连接中……';try{const sy=await sync(code);const r=await sy.get();if(!r){er.textContent='找不到这个房间。';return}
+   if(!r.pin||r.pin!==pin){er.textContent='主持密码不对。';return}
+   await sy.set('host',DEV);ls.set('bn_host',code);view='host';await connect(code)}catch(x){er.textContent='连接失败：'+(x&&x.message||x)}};
  const rh=$('#rehost');if(rh)rh.onclick=async()=>{view='host';await connect(ls.get('bn_host'))};
  const fl=$('#flip');if(fl&&!fl.classList.contains('on'))fl.onclick=fl.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;fl.classList.add('on');ls.set(revKey(),'1');setTimeout(render,1100)};
  on('[data-sc]','click',e=>{const t=document.getElementById(e.currentTarget.dataset.sc);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
@@ -731,7 +743,7 @@ function bind(){
  if(view==='play'&&room){const s=myInfo();const k='c'+room.ch;const d=CH[room.ch]?.teams[s?.t];
   const solve=async()=>{await S.setIfAbsent('solved/'+k+'/'+s.t,{at:Date.now(),by:me.seat})};
   const lf=$('#lockF');if(lf)lf.onsubmit=async e=>{e.preventDefault();if(norm($('#lockIn').value)===d.lock.code){await S.set('unlocked/'+k+'/'+s.t,true)}else $('#lerr').textContent='暗号不对。要请天使亲自来宣告哦。'};
-  const pf=$('#pzF');if(pf)pf.onsubmit=async e=>{e.preventDefault();if(d.pz.ans.map(norm).includes(norm($('#pzIn').value))){drafts.pzIn='';await solve()}else $('#pzerr').textContent='不对，再想想，或者用提示。'};
+  const pf=$('#pzF');if(pf)pf.onsubmit=async e=>{e.preventDefault();if(d.pz.ans.map(norm).includes(norm($('#pzIn').value))){drafts.pzIn='';await solve()}else{const wk=k+s.t;local.wrong=local.wrong||{};local.wrong[wk]=(local.wrong[wk]||0)+1;$('#pzerr').textContent=local.wrong[wk]>=3?'还是不对。已经错了 '+local.wrong[wk]+' 次，可以按下面的"提示"。':'不对，再想想。'}};
   on('[data-pz]','click',async e=>{if(+e.currentTarget.dataset.pz===d.pz.ans[0])await solve();else{$('#pzerr').textContent='不对，再想想。';e.currentTarget.disabled=true}});
   const mf=$('#mtF');if(mf)mf.onsubmit=async e=>{e.preventDefault();const ok=d.pz.rows.every((_,i)=>$('#mt'+i).value!==''&&+$('#mt'+i).value===d.pz.ans[i]);if(ok)await solve();else $('#pzerr').textContent='还有配错的，再检查一下。'};
   on('[data-hint]','click',async e=>{await S.set('hints/'+k+'/'+s.t+'/'+e.currentTarget.dataset.hint,true)});
