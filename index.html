@@ -67,6 +67,7 @@ summary::after{content:"＋";float:right;color:var(--gold)}details[open] summary
 .back img+.cbf{display:none}
 .kt{display:inline-block;font:600 12px "Noto Sans SC";padding:1px 8px;border-radius:99px;margin-inline-end:4px;vertical-align:1px}.kt.good{background:rgba(120,200,140,.22);color:#a8e6b8}.kt.close{background:rgba(246,226,176,.16);color:var(--gold2)}.kt.unrel{background:rgba(255,255,255,.08);color:#bbb}
 .netdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-start:10px;vertical-align:middle}.netdot.on{background:#5fd38a;box-shadow:0 0 8px #5fd38a}.netdot.off{background:#f2c14e;box-shadow:0 0 8px #f2c14e;animation:blink 1s infinite}@keyframes blink{50%{opacity:.3}}
+.litrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}.litw{min-width:120px;padding:12px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);opacity:.45;transition:all .6s}.litw small{display:block;font-size:12px;color:var(--gold2)}.litw b{font-family:var(--serif);font-size:22px}.litw.on{opacity:1;background:rgba(246,226,176,.14);border-color:var(--gold);box-shadow:0 0 24px rgba(246,210,130,.35)}
 .scene{font-family:var(--serif);font-size:18px;line-height:1.9;color:var(--ivory);margin:10px 0}
 .mean{background:rgba(255,255,255,.05);border:1px solid rgba(212,175,95,.25);border-radius:14px;padding:12px 14px;margin:12px 0}.mean b{color:var(--gold)}.mean p{margin:6px 0 0;line-height:1.8}
 .verse small{display:block;font:500 13px "Noto Sans SC";color:var(--gold);margin-top:4px;letter-spacing:.08em}
@@ -484,7 +485,7 @@ const CH=[null,
   },
   acts:{}}
 ];
-const PH=[['story','剧情',120],['puzzle','解谜与抉择',480],['play','经文对决：出牌',90],['vote','经文对决：投票',60],['result','经文对决：结果',0]];
+const PH=[['story','剧情',120],['puzzle','解谜与抉择',480],['play','经文对决：队内选牌',120],['vote','经文对决：宣读与投票',180],['result','经文对决：结果',0]];
 const OBS=[['王的旨意','全队起立，绕本队营地走一圈，边走边齐声说"我们遵旨报名"。'],['盘查','每人轮流说出自己的角色名字，和自己从哪里来。'],['封锁','全队摆出"被城门拦住"的定格画面，保持 10 秒。']];
 
 /* ===== 同步层：Firebase（联网）或本机演示 ===== */
@@ -517,19 +518,65 @@ function FbSync(db,code){const ref=db.ref('rooms/'+code);let h=null;
 async function sync(code){return FIREBASE_CONFIG?FbSync(await fb(),code):LocalSync(code)}
 
 /* ===== 计分 ===== */
+/* ===== P1 玩法辅助 ===== */
+const SKILL_ON=false;
+const SKILL=[null,
+ {mj:{r:['mary'],task:'加百列报喜后，站起来向全场说出你的回应："我是主的使女，情愿照你的话成就在我身上。"（路加福音 1:38）',judge:'听到她说出来就按'},
+  sh:{r:['sh1'],task:'把本队剧情的"画面"大声读给全队听，读完带全队起立，齐声说"我们等候那应许的君王"。',judge:'看到全队起立齐声说就按'},
+  mg:{r:['mg1'],task:'走到主持人面前，指着天花板宣告："有星要出于雅各，有杖要兴于以色列！"（民数记 24:17）',judge:'听到就按'},
+  an:{r:['gabriel'],task:'去马利亚与约瑟队报喜时，天使队全员站在你身后，由你宣告路加福音 1:30-31。',judge:'看到全队一起去、听到宣告就按'},
+  hc:{r:['herod'],task:'向主持人下第一道命令："把所有关于新王的消息都报给我！"并当众指派一名队员当探子。',judge:'听到命令、看到指派就按'}},
+ {mj:{r:['joseph'],task:'带全队搭肩绕场一圈，到主持人面前报："我们是大卫一族的人，要回伯利恒报名。"',judge:'看到搭肩绕场、听到报名就按'},
+  sh:{r:['sh2'],task:'走到任何一队，问一个角色一个问题（对方要用角色身份回答），回来把问题和答案说给主持人听。',judge:'听到他转述就按'},
+  mg:{r:['mg2'],task:'用一句自己的话向主持人解释"特来拜他"（马太福音 2:2）为什么重要。',judge:'参考：他们走几个月不是为了看热闹，而是为了敬拜；说得通就按'},
+  an:{r:['angel'],task:'把手机切换成星星模式，举高带博士队绕场一圈；你停下时博士队全队定格 5 秒。',judge:'看到绕场和定格就按'},
+  hc:{r:['scribe','herod'],task:'不翻圣经，向主持人说出：先知预言基督要生在哪里？是哪一位先知说的？',judge:'参考：伯利恒；弥迦'}},
+ {mj:{r:['joseph'],task:'去任何一队的营地"敲门"三次请求借宿，对方要回答"没有地方了"；连问两队后，牵着马利亚回到自己营地。',judge:'看到他问完两队、带马利亚回来就按'},
+  sh:{r:['sh1'],task:'天使队来报信时，带全队蹲下抱头 3 秒表示惧怕，听完后站起来齐声说："我们往伯利恒去！"',judge:'看到就按'},
+  mg:{r:['mg1'],task:'被希律王（没有宫廷队时是主持人）召见，用角色身份回答"那星是什么时候出现的？"不可以说"不知道"。',judge:'听到他认真答就按'},
+  an:{r:['angel'],task:'去牧羊人队宣告路加福音 2:10 后，天使队全员一起齐声说路加福音 2:14"在至高之处荣耀归与神……"。',judge:'听到齐声宣告就按'},
+  hc:{r:['herod'],task:'召见博士队，假装友善地对他们说："你们去仔细寻访那小孩子，寻到了，就来报信，我也好去拜他。"（马太福音 2:8）',judge:'听到就按'}},
+ {mj:{r:['mary'],task:'牧羊人队来到马槽时，告诉他们孩子的名字和意思。',judge:'参考：耶稣，意思是"耶和华拯救"（或"他要将自己的百姓从罪恶里救出来"）'},
+  sh:{r:['sh3','sh2'],task:'找到婴孩后，站到场中央，用 30 秒向全场讲你们今晚看见和听见的事。',judge:'听到他讲就按'},
+  mg:{r:['mg3','mg1'],task:'宣布"我们从别的路回去"，带全队绕开宫廷队（没有时绕开主持人）走回营地，途中不可以和宫廷队说话。',judge:'看到他们绕路回去就按'},
+  an:{r:['gabriel'],task:'走到约瑟身边，轻轻拍他的肩膀说："起来！带着小孩子同他母亲逃往埃及。"（马太福音 2:13）约瑟要立刻站起来。',judge:'看到就按'},
+  hc:{r:['soldier','herod'],task:'带宫廷队站起来，安静 10 秒，为世上受苦的孩子默祷，然后说"阿们"。',judge:'看到就按'}},
+ {mj:{r:['mary'],task:'主持人问"之前发生了什么？"，你在 30 秒内按顺序说出四件事。',judge:'参考：天使报喜 → 上伯利恒报名 → 生在马槽 → 牧人和博士来拜；说对 3 件以上就按'},
+  sh:{r:['sh1'],task:'带全队对主持人说出：牧羊人回去时做了什么？',judge:'参考：归荣耀与神，赞美他（路加福音 2:20）'},
+  mg:{r:['mg2'],task:'代表博士队向全场讲解三样礼物的意义。',judge:'参考：黄金献给君王、乳香献给神、没药预表受苦与埋葬'},
+  an:{r:['gabriel'],task:'在尾声点亮仪式开始前，带全场站起来齐声宣告路加福音 2:14。',judge:'听到全场宣告就按'},
+  hc:{r:['herod'],task:'摘下"王冠"：在全场面前用一句话分享，希律为什么拒绝这位新生的王。',judge:'听到分享就按'}}
+];
+function skillSeat(room,c,tm){const sk=SKILL[c]?.[tm];if(!sk)return null;const st=seats(room).filter(x=>x.t===tm);
+ for(const id of sk.r){const f=st.find(x=>x.id===id);if(f)return f}return st[0]||null}
+function seatLabel(x){if(!x)return'';const nm=room.players?.['s'+x.seat]?.name;return x.n+'（'+x.seat+' 号'+(nm?'·'+nm:'')+'）'}
+/* 线索交换：每队的线索放在别队某个人手上 */
+function clueSeat(room,c,tm){const ts=activeTeams(room);let i=(ts.indexOf(tm)+c)%ts.length;if(ts[i]===tm)i=(i+1)%ts.length;const ht=ts[i];
+ const st=seats(room).filter(x=>x.t===ht);const on=st.filter(x=>room.players?.['s'+x.seat]);const pool=on.length?on:st;return shuffle(pool,room.code+'clue'+c+tm)[0]||null}
+/* 经文对决：每队的代表牌 */
+function teamPick(room,c,tm){const d=room.duel?.['c'+c]||{};const lk=d.team?.[tm];if(lk&&lk.card!=null)return lk;
+ const mates=new Set(seats(room).filter(x=>x.t===tm).map(x=>'s'+x.seat));const cnt={};let first={};
+ for(const[st,i]of Object.entries(d.plays||{})){if(!mates.has(st))continue;cnt[i]=(cnt[i]||0)+1;if(first[i]==null)first[i]=st}
+ const best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];return best==null?null:{card:+best,by:first[best],auto:true}}
+const KEYW=[['mj','耶稣'],['hc','独生子'],['mg','犹太人之王'],['an','神与我们同在'],['sh','万民']];
 function scores(room){
- const t={};TK.forEach(k=>t[k]=0);const per={};
+ const t={};TK.forEach(k=>t[k]=0);const per={};const catchup={};
  for(let c=1;c<=5;c++){const k='c'+c;
+  if(c>1&&(room.ch>c||room.ch===c)){const ts=activeTeams(room);const mn=Math.min(...ts.map(x=>t[x]));const lows=ts.filter(x=>t[x]===mn);if(lows.length<ts.length)catchup[c]=lows}
   const sv=room.solved?.[k]||{};const firsts=Object.entries(sv).sort((a,b)=>a[1].at-b[1].at);
   firsts.forEach(([tm],i)=>{t[tm]+=3+(i===0?1:0)});
   for(const[tm,o]of Object.entries(room.choices?.[k]||{})){const d=CH[c].teams[tm]?.ch;if(d&&o===d.ok)t[tm]+=1}
-  for(const[tm,h]of Object.entries(room.hints?.[k]||{})){if(h.h2)t[tm]-=1;if(h.host)t[tm]-=2}
+  for(const[tm,h]of Object.entries(room.hints?.[k]||{})){if(h.h2&&!(catchup[c]||[]).includes(tm))t[tm]-=1;if(h.host)t[tm]-=2}
   for(const o of Object.values(room.obs?.[k]||{})){if(o.res==='verse')t[o.target]+=1;else if(o.res==='act'&&o.by==='hc')t.hc+=1}
-  for(const v of Object.values(room.duel?.[k]?.votes||{})){per[v]=(per[v]||0)+1}
-  for(const[st,i]of Object.entries(room.duel?.[k]?.plays||{})){if(cardKind(c,i)==='good')per[st]=(per[st]||0)+1}
+  {const vc={};for(const v of Object.values(room.duel?.[k]?.votes||{})){if(TK.includes(v))vc[v]=(vc[v]||0)+1}
+   const mx=Math.max(0,...Object.values(vc));if(mx>0)for(const[tm,n]of Object.entries(vc))if(n===mx)t[tm]+=2;
+   for(const tm of activeTeams(room)){const pk=teamPick(room,c,tm);if(!pk)continue;if(cardKind(c,pk.card)==='good')t[tm]+=1;if(pk.by&&vc[tm])per[pk.by]=(per[pk.by]||0)+vc[tm]}}
+  for(const o of Object.values(room.intel?.[k]||{})){if(o&&o.ok)t.hc+=2}
+  for(const v of Object.values(room.caught?.[k]||{})){if(v)t.hc-=1}
+  if(SKILL_ON)for(const[tm,v]of Object.entries(room.skill?.[k]||{})){if(v&&t[tm]!=null)t[tm]+=1}
  }
  for(const a of Object.values(room.adj||{}))t[a.team]+=a.d;
- return{t,per};
+ return{t,per,catchup};
 }
 
 /* ===== 状态 ===== */
@@ -582,7 +629,7 @@ function home(){return `<header class="hero"><div class="wrap"><span class="csta
 <div class="card"><div class="latin">Host</div><h2>我是主持人</h2><p class="note">建立房间，选好当天人数，让大家扫码加入。</p><div class="row"><label>人数<input id="hcount" type="number" min="8" max="30" value="12" style="width:6em"></label><button class="btn" id="mkroom" type="button">建立房间</button>${ls.get('bn_host')?`<button class="btn ghost" id="rehost" type="button">回到房间 ${esc(ls.get('bn_host'))}</button>`:''}</div><p class="err" id="herr"></p><details style="margin-top:10px"><summary class="note">接管主持（主持手机没电或换设备时）</summary><form id="takeF" class="row" style="margin-top:8px"><label>房间码<input id="tcode" class="code-in" maxlength="4" autocomplete="off" placeholder="ABCD"></label><label>主持密码<input id="tpin" inputmode="numeric" maxlength="4" style="width:6em"></label><button class="btn ghost">接管</button></form><p class="err" id="terr"></p></details></div>
 <details class="card"><summary><b>怎么玩？</b></summary>${RULES}</details>
 </div></main>`}
-const RULES=`<ol><li>主持人建立房间，每人用手机进入，输入房间码和号码，领到自己的角色和小队。</li><li>游戏共五章。每章有三段：<b>剧情</b>（读本队的故事）、<b>解谜与抉择</b>（解开预言谜题，再做一个剧情选择）、<b>经文对决</b>（每人出一张最合适的经文卡，大家投票）。</li><li>有些谜题被锁住，要走到别队，请对方用角色身份宣告经文，拿到暗号才能解开。</li><li>解谜得 3 颗星，最先解开再加 1；抉择合乎经文加 1；用提示二扣 1，主持人提示扣 2。经文对决每得一票，个人加 1 颗星。</li><li><b>可以翻圣经</b>（纸本，或圣经 App 的书卷目录），但<b>不可以用搜索功能或上网查</b>。</li><li>14 人以上会有"希律宫廷队"：他们可以对别队使用阻碍卡。被阻碍的队伍可以说"经上记着说"，当场背出一节相关经文来化解，还能加 1 颗星。</li><li>第五章大家走到场地中央的"马槽"汇合，点亮伯利恒之星。</li></ol>`;
+const RULES=`<ol><li>主持人建立房间，每人用手机进入，输入房间码和号码，领到自己的角色和小队。</li><li>游戏共五章。每章有三段：<b>剧情</b>（读本队的故事）、<b>解谜与抉择</b>（解开预言谜题，再做一个剧情选择）、<b>经文对决</b>（队内商量选出一张代表经文，派一人上台宣读并说明理由，全场投票给说得最好的队）。</li><li>有些谜题被锁住，要走到别队，请对方用角色身份宣告经文，拿到暗号才能解开。</li><li>解谜得 3 颗星，最先解开再加 1；抉择合乎经文加 1；用提示二扣 1，主持人提示扣 2。经文对决得票最多的队加 2 颗星，代表牌最贴切再加 1，宣读人每得一票个人加 1 颗星。</li><li>每队的谜题线索放在<b>别队某个人</b>的手机上，要派人走过去问。宫廷队可以去偷听别队，被当场喝止就扣分。每章排最后的队伍，下一章用提示二不扣分。</li><li><b>可以翻圣经</b>（纸本，或圣经 App 的书卷目录），但<b>不可以用搜索功能或上网查</b>。</li><li>14 人以上会有"希律宫廷队"：他们可以对别队使用阻碍卡。被阻碍的队伍可以说"经上记着说"，当场背出一节相关经文来化解，还能加 1 颗星。</li><li>第五章大家走到场地中央的"马槽"汇合，点亮伯利恒之星。</li></ol>`;
 
 function myInfo(){const st=seats(room);return st[me.seat-1]}
 const revKey=()=>'bn_rev_'+room.code+'_'+me.seat;
@@ -620,9 +667,12 @@ function puzzleUI(s){const c=room.ch,k='c'+c,tm=s.t,d=CH[c].teams[tm];if(!d||!d.
   if(p.type==='text')o+=`<form id="pzF" class="row"><label>答案<input id="pzIn" autocomplete="off" style="width:12em"></label><button class="btn">提交</button></form>`;
   if(p.type==='choice')o+=`<div class="opts">${p.o.map((x,i)=>`<button class="opt" type="button" data-pz="${i}">${esc(x)}</button>`).join('')}</div>`;
   if(p.type==='match')o+=`<form id="mtF">${p.rows.map((r,i)=>`<label style="margin:8px 0">${esc(r)}<select id="mt${i}"><option value="">选择应验的经文…</option>${p.o.map((x,j)=>`<option value="${j}">${esc(x)}</option>`).join('')}</select></label>`).join('')}<button class="btn">提交配对</button></form>`;
-  o+=`<p class="err" id="pzerr"></p><div class="row">${h.h1?'':`<button class="btn ghost sm" data-hint="h1" type="button">提示一（免费）</button>`}${h.h1&&!h.h2?`<button class="btn ghost sm" data-hint="h2" type="button">提示二（扣 1 星）</button>`:''}</div>`;
-  if(h.h1)o+=`<p class="note">提示一：${esc(p.h1)}</p>`;if(h.h2)o+=`<p class="note">提示二：${esc(p.h2)}</p>`;if(h.host)o+=`<p class="note">主持人提示：${esc(p.host)}</p>`;
+  const cs=clueSeat(room,c,tm),cu=(scores(room).catchup[c]||[]).includes(tm);
+  o+=`<div class="mean"><b>线索交换</b><p>你们的线索在 <b>${esc(TEAMS[cs?.t]?.n||'')}·${esc(seatLabel(cs))}</b> 那里，派一个人走过去问。</p>${room.bots&&cs&&room.players?.['s'+cs.seat]?.dev==='bot'?`<p class="note">测试模式：线索持有人是模拟玩家，线索是"${esc(p.h1)}"</p>`:''}</div>`;
+  o+=`<p class="err" id="pzerr"></p><div class="row">${!h.h2?`<button class="btn ghost sm" data-hint="h2" type="button">${cu?'提示二（追赶券：不扣分）':'提示二（扣 1 星）'}</button>`:''}</div>`;
+  if(cu)o+=`<p class="okt">你们有本章的追赶券：用提示二不扣分。</p>`;if(h.h2)o+=`<p class="note">提示二：${esc(p.h2)}</p>`;if(h.host)o+=`<p class="note">主持人提示：${esc(p.host)}</p>`;
  }
+ if(hasHC(room)&&tm!=='hc'){const cg=room.caught?.[k]?.[tm];o+=`<div class="row" style="margin-top:10px">${cg?'<span class="note">本章已经抓过探子了。</span>':`<button class="btn ghost sm" id="catchSpy" type="button">抓到探子！（宫廷队 -1）</button>`}</div><p class="note">看到宫廷队的人在旁边偷听，就当场喝止并按这个按钮。每章一次。</p>`}
  o+='</div>';
  if(solved&&d.ch){const pick=room.choices?.[k]?.[tm];o+=`<div class="card"><h3>剧情抉择</h3><p>${esc(d.ch.q)}</p>`;
   if(pick==null)o+=`<div class="opts">${d.ch.o.map((x,i)=>`<button class="opt" type="button" data-ch="${i}">${esc(x)}</button>`).join('')}</div><p class="note">全队商量好再选，只能选一次。</p>`;
@@ -630,39 +680,57 @@ function puzzleUI(s){const c=room.ch,k='c'+c,tm=s.t,d=CH[c].teams[tm];if(!d||!d.
   o+='</div>'}
  return o}
 
-function hcPanel(s){if(s.t!=='hc'||phase()!=='puzzle')return'';const k='c'+room.ch;const used=Object.values(room.obs?.[k]||{}).some(o=>o.by==='hc');
+function intelPanel(){const c=room.ch,k='c'+c;const tg=['mj','sh','mg','an'].filter(t=>CH[c].teams[t]?.pz?.type==='text'&&!room.intel?.[k]?.[t]);
+ const done=Object.entries(room.intel?.[k]||{});
+ return `<div class="card"><h3>情报抢答</h3><p class="note">派人去别队旁边偷听。听到答案就回来在这里抢答：答对宫廷队 +2 星（每章每队只能抢一次）。被对方当场喝止并按"抓到探子"，宫廷队 -1 星。</p>${tg.length?`<form id="itF" class="row"><label>目标<select id="itT">${tg.map(t=>`<option value="${t}">${esc(TEAMS[t].n)}</option>`).join('')}</select></label><label>听到的答案<input id="itA" autocomplete="off" style="width:10em"></label><button class="btn">抢答</button></form>`:'<p class="note">本章可以抢答的目标都用完了。</p>'}${done.map(([t,o])=>`<p>${esc(TEAMS[t].n)}：${o.ok?'<span class="okt">抢答成功 +2</span>':'没答对'}</p>`).join('')}</div>`}
+function hcPanel(s){if(s.t!=='hc'||phase()!=='puzzle')return'';return hcObs(s)+intelPanel()}
+function hcObs(s){const k='c'+room.ch;const used=Object.values(room.obs?.[k]||{}).some(o=>o.by==='hc');
  if(used)return `<div class="card"><h3>阻碍卡</h3><p class="note">本章的阻碍卡已经用过了。</p></div>`;
  const hit=new Set(Object.values(room.obs?.[k]||{}).map(o=>o.target));const tg=['mj','sh','mg','an'].filter(t=>!hit.has(t));
  return `<div class="card"><h3>阻碍卡（本章一张）</h3><p class="note">选一队和一种阻碍。对方可以背经文化解，化解了他们加 1 星；如果他们是靠完成挑战解除的，宫廷队加 1 星。</p><form id="obF" class="row"><label>对象<select id="obT">${tg.map(t=>`<option value="${t}">${esc(TEAMS[t].n)}</option>`).join('')}</select></label><label>阻碍<select id="obK">${OBS.map((x,i)=>`<option value="${i}">${esc(x[0])}</option>`).join('')}</select></label><button class="btn">使用</button></form></div>`}
 
-function duelUI(s){const k='c'+room.ch,p=phase(),d=room.duel?.[k]||{},mine=d.plays?.['s'+me.seat];let o=`<div class="card hi"><h3>情境卡</h3><p style="font-size:19px">${esc(SIT[room.ch].t)}</p></div>`;
- if(p==='play'){o+=`<h3>从你的手牌里，出一张最合适的经文</h3><div class="hand">${hand(room,me.seat).map(i=>`<button class="vcard" type="button" data-play="${i}" aria-pressed="${mine===i}">${esc(CARDS[i][0])}<small>${esc(CARDS[i][1])}</small></button>`).join('')}</div><p class="note">你的 5 张牌里，只有 1 张最贴切，3 张接近，1 张无关。出了最贴切的那张，个人星光 +1。每一章都会重新发牌。时间结束前可以换牌。</p>`}
- if(p==='vote'){const plays=Object.entries(d.plays||{}).filter(([st])=>st!=='s'+me.seat);const mv=d.votes?.['s'+me.seat];
-  o+=plays.length?`<h3>投给你觉得最贴切的一张（不能投自己）</h3><div class="hand">${shuffle(plays,room.code+k).map(([st,i])=>`<button class="vcard" type="button" data-vote="${st}" aria-pressed="${mv===st}">${esc(CARDS[i][0])}<small>${esc(CARDS[i][1])}</small></button>`).join('')}</div>`:'<p class="note">没有别人出的牌。</p>'}
+function duelUI(s){const c=room.ch,k='c'+c,p=phase(),d=room.duel?.[k]||{},mine=d.plays?.['s'+me.seat];let o=`<div class="card hi"><h3>情境卡</h3><p style="font-size:19px">${esc(SIT[c].t)}</p></div>`;
+ const st=seats(room),pick=teamPick(room,c,s.t),locked=d.team?.[s.t];
+ if(p==='play'){const mates=st.filter(x=>x.t===s.t);const recs=mates.map(x=>[x,d.plays?.['s'+x.seat]]).filter(([,i])=>i!=null);
+  o+=`<div class="card"><h3>第一步：在队里商量，推荐一张牌</h3><p class="note">你的 5 张牌里只有 1 张最贴切。点一张就是推荐给队伍，可以改。全队选出一张代表牌，再派一个人上台宣读。</p><div class="hand">${hand(room,me.seat).map(i=>`<button class="vcard" type="button" data-play="${i}" aria-pressed="${mine===i}">${esc(CARDS[i][0])}<small>${esc(CARDS[i][1])}</small></button>`).join('')}</div></div>`;
+  o+=`<div class="card"><h3>队友的推荐</h3>${recs.length?recs.map(([x,i])=>`<div class="row" style="align-items:flex-start;margin:6px 0"><div style="flex:1"><b>${esc(x.n)}</b>：${esc(CARDS[i][0])} <span class="note">${esc(CARDS[i][1])}</span></div>${locked?'':`<button class="btn sm" data-lock="${i}" type="button">选这张，我来念</button>`}</div>`).join(''):'<p class="note">还没有人推荐。</p>'}
+  ${locked?`<p class="okt">代表牌已确定：${esc(CARDS[locked.card][0])}（${esc(CARDS[locked.card][1])}），由 ${esc(st[+locked.by.slice(1)-1]?.n||'')} 宣读。</p>`:'<p class="note">队里任何一个人按"选这张，我来念"，就确定代表牌，并由按的人上台宣读。</p>'}</div>`}
+ if(p==='vote'){const mv=d.votes?.['s'+me.seat];const ts=activeTeams(room);
+  o+=`<div class="card"><h3>第二步：各队上台宣读</h3><p class="note">主持人会按顺序点名。宣读人站起来念出经文，再用一句话说明为什么选这张。听完后，投给"说得最好的队"（不能投自己队）。</p>${ts.map(tm=>{const pk=teamPick(room,c,tm);const who=pk?.by?st[+pk.by.slice(1)-1]:null;const can=tm!==s.t&&pk;
+   return `<div class="vcard" style="cursor:default;margin:8px 0"><b>${esc(TEAMS[tm].n)}</b>${who?` · 宣读：${esc(who.n)}`:''}<br>${pk?`${esc(CARDS[pk.card][0])}<small>${esc(CARDS[pk.card][1])}</small>`:'<span class="note">这一队没有选牌</span>'}${can?`<div style="margin-top:8px"><button class="btn sm ${mv===tm?'':'ghost'}" data-vote="${tm}" type="button" aria-pressed="${mv===tm}">${mv===tm?'已投给这一队':'投给这一队'}</button></div>`:''}</div>`}).join('')}</div>`}
  if(p==='result'){o+=duelResult(k)}
  return o}
-function duelResult(k){const d=room.duel?.[k]||{};const cnt={};Object.values(d.votes||{}).forEach(v=>cnt[v]=(cnt[v]||0)+1);const st=seats(room);
- const rows=Object.entries(d.plays||{}).sort((a,b)=>(cnt[b[0]]||0)-(cnt[a[0]]||0));
- const c=+k.slice(1),sit=SIT[c];const KL={good:'<span class="kt good">贴切</span>',close:'<span class="kt close">接近</span>',unrel:'<span class="kt unrel">无关</span>'};const why=`<div class="mean"><b>为什么贴切？</b><p>${esc(sit.why)}</p><p class="note">本章贴切的经文：${sit.good.map(esc).join('、')}</p><p class="note">出了"贴切"牌的人，个人星光 +1。</p></div>`;
- return rows.length?`<table><tr><th>经文</th><th>出牌人</th><th>得票</th></tr>${rows.map(([s,i])=>`<tr><td>${KL[cardKind(c,i)]} ${esc(CARDS[i][0])} <span class="note">${esc(CARDS[i][1])}</span></td><td>${esc(st[+s.slice(1)-1]?.n||'')}${room.players?.[s]?.name?' · '+esc(room.players[s].name):''}</td><td>${cnt[s]||0}</td></tr>`).join('')}</table>${why}`:'<p class="note">这一轮没有人出牌。</p>'+why}
+function duelResult(k){const c=+k.slice(1),d=room.duel?.[k]||{},sit=SIT[c],st=seats(room);const vc={};Object.values(d.votes||{}).forEach(v=>vc[v]=(vc[v]||0)+1);
+ const KL={good:'<span class="kt good">贴切</span>',close:'<span class="kt close">接近</span>',unrel:'<span class="kt unrel">无关</span>'};
+ const rows=activeTeams(room).map(tm=>[tm,teamPick(room,c,tm)]).filter(([,pk])=>pk).sort((a,b)=>(vc[b[0]]||0)-(vc[a[0]]||0));const mx=Math.max(0,...Object.values(vc));
+ const why=`<div class="mean"><b>为什么贴切？</b><p>${esc(sit.why)}</p><p class="note">本章贴切的经文：${sit.good.map(esc).join('、')}</p><p class="note">得票最多的队 +2 星；代表牌是"贴切"的队 +1 星；宣读人每得一票，个人星光 +1。</p></div>`;
+ return rows.length?`<table><tr><th>队伍</th><th>代表牌</th><th>宣读人</th><th>得票</th></tr>${rows.map(([tm,pk])=>`<tr><td>${esc(TEAMS[tm].n)}${mx>0&&vc[tm]===mx?' <span class="okt">+2</span>':''}</td><td>${KL[cardKind(c,pk.card)]} ${esc(CARDS[pk.card][0])} <span class="note">${esc(CARDS[pk.card][1])}</span></td><td>${esc(st[+pk.by?.slice(1)-1]?.n||'')}${room.players?.[pk.by]?.name?' · '+esc(room.players[pk.by].name):''}</td><td>${vc[tm]||0}</td></tr>`).join('')}</table>${why}`:'<p class="note">这一轮没有队伍选牌。</p>'+why}
 
 function playView(){if(!room)return `<main><div class="wrap"><p>正在连接房间……</p></div></main>`;const s=myInfo();if(!s)return `<main><div class="wrap"><p class="err">号码不在本场人数里。</p><button class="btn" data-go="home">返回</button></div></main>`;
  const p=phase();const open=ls.get(revKey())==='1';let o=topbar()+'<main><div class="wrap">'+DEMO();
  if(p==='lobby'){o+=`<div style="text-align:center"><div class="latin">Your Role</div><h2>${open?'你的身份':'你的身份卡'}</h2>${open?'':'<p class="note">确认旁边没人在看，点一下卡牌翻开。</p>'}</div>${tcard(s,false)}<div id="sec-id">${open?cardInfo(s):''}</div><div class="card" id="sec-task"><h3>等待主持人开始</h3><p>你的号码是 <b class="goldtext" style="font-size:22px">${me.seat}</b> 号。换手机重新进入时要填这个号码。</p><p>读完你的身份卡，等主持人开始第一章。</p></div><details class="card"><summary><b>怎么玩？</b></summary>${RULES}</details><div id="sec-rank"></div>`}
- else if(p==='finale'){o+=finale()}
+ else if(p==='finale'){o+=litPanel(false)+finale()}
  else{const d=CH[room.ch].teams[s.t];const act=CH[room.ch].acts?.[s.id];
-  o+='<div id="sec-task"></div>'+obsBanner(s.t);
+  o+='<div id="sec-task"></div>'+obsBanner(s.t)+skillCard(s);
   if(act)o+=`<div class="card hi"><div class="latin">Mission</div><h3>你的任务</h3><p>${esc(act)}</p></div>`;
   if(p==='story')o+=storyCard(s,d);
-  if(p==='puzzle')o+=`<details class="card"><summary><b>回顾本章剧情</b></summary>${storyBody(d)}</details>`+holderCards(s)+puzzleUI(s)+hcPanel(s);
+  if(p==='puzzle')o+=`<details class="card"><summary><b>回顾本章剧情</b></summary>${storyBody(d)}</details>`+holderCards(s)+clueCards(s)+puzzleUI(s)+hcPanel(s);
   if(['play','vote','result'].includes(p))o+=duelUI(s);
   o+=`<div id="sec-id"><div style="text-align:center;margin-top:28px"><div class="latin">Your Role</div></div>${idcard(s)}</div><div class="card" id="sec-rank"><h3>队伍排行</h3>${teamBoard()}</div>`}
  return o+'</div></main>'+dock()}
 
 function storyBody(d){if(!d)return'';return `<p class="scene">${esc(d.scene||'')}</p>${d.verse?`<div class="verse">${esc(d.verse[0])}<small>${esc(d.verse[1])}</small></div>`:''}${d.mean?`<div class="mean"><b>解释</b><p>${esc(d.mean)}</p></div>`:''}`}
 function storyCard(s,d){return `<div class="card"><div class="latin">Chapter ${ROMAN[room.ch]} · ${esc(TEAMS[s.t].n)}</div><h2 class="goldtext">${esc(CH[room.ch].t)}</h2>${storyBody(d)}<p class="note">请一位队友把画面和经文读给大家听，再一起看看"解释"。接下来就是解谜时间。</p></div>`}
+function clueCards(s){if(phase()!=='puzzle')return'';const c=room.ch;return activeTeams(room).filter(tm=>tm!==s.t&&CH[c].teams[tm]?.pz).filter(tm=>clueSeat(room,c,tm)?.seat===s.seat).map(tm=>`<div class="card hi"><div class="latin">Clue</div><h3>你手上有${esc(TEAMS[tm].n)}的线索</h3><p>如果${esc(TEAMS[tm].n)}有人来问你，告诉他们：</p><p class="goldtext" style="font-size:18px">${esc(CH[c].teams[tm].pz.h1)}</p><p class="note">他们要自己走过来问，不要主动去说。</p></div>`).join('')}
+function skillCard(s){if(!SKILL_ON)return'';const c=room.ch;if(c<1||c>5||!['story','puzzle'].includes(phase()))return'';const sk=SKILL[c]?.[s.t];if(!sk)return'';const who=skillSeat(room,c,s.t);const done=room.skill?.['c'+c]?.[s.t];
+ if(who&&who.seat===me.seat)return `<div class="card hi"><div class="latin">Skill Moment</div><h3>专长时刻</h3><p>${esc(sk.task)}</p>${done?'<p class="okt">主持人已判定完成，全队 +1 星。</p>':'<p class="note">完成后主持人会替你们加 1 颗星。</p>'}</div>`;
+ return `<p class="note">本章由 ${esc(seatLabel(who))} 完成专长任务${done?'（已完成 ✓）':''}，请配合他。</p>`}
 function holderCards(s){return Object.entries(CH[room.ch].teams).filter(([tm,d])=>d.lock&&d.lock.holder===s.id&&activeTeams(room).includes(tm)).map(([tm,d])=>{const done=room.unlocked?.['c'+room.ch]?.[tm];
  return `<div class="card hi"><div class="latin">Secret Code</div><h3>你手上有${esc(TEAMS[tm].n)}的暗号</h3><p>${esc(d.lock.say)}</p><p>完成后，告诉他们暗号：<b class="goldtext" style="font-size:26px;letter-spacing:.2em">${esc(d.lock.code)}</b></p>${done?'<p class="okt">他们已经解锁了。</p>':''}</div>`}).join('')}
+function litPanel(ctrl){const n=room.lit||0;const ks=KEYW;const all=n>=ks.length;
+ return `<div class="card hi" style="text-align:center"><div class="latin">All Roads Lead to Bethlehem</div><h2>点亮仪式</h2><div class="litrow">${ks.map(([tm,w],i)=>`<div class="litw ${i<n?'on':''}"><small>${esc(TEAMS[tm].n)}${tm==='hc'&&!hasHC(room)?'（主持人）':''}</small><b>${i<n?esc(w):'？'}</b></div>`).join('')}</div>
+ ${all?`<p class="goldtext" style="font-size:24px;font-family:var(--serif);line-height:1.8">耶稣是神的独生子，是犹太人之王，是神与我们同在；这是赐给万民的大喜信息！</p><p>请全场一起齐声读出来。</p>`:`<p class="note">主持人每点亮一个词，那一队就走到场中央，大声念出自己的词。</p>`}
+ ${ctrl?`<div class="row" style="justify-content:center">${all?'':`<button class="btn" id="litNext" type="button">点亮下一个</button>`}${n?`<button class="btn ghost sm" id="litBack" type="button">退回一个</button>`:''}</div>`:''}</div>`}
 function finale(){const{t}=scores(room);const best=activeTeams(room).filter(k=>k!=='hc').sort((a,b)=>t[b]-t[a])[0];
  return `<div class="card hi" style="text-align:center"><h2>点亮伯利恒之星</h2><div class="verse" style="text-align:start">"必有童女怀孕生子，人要称他的名为以马内利。"（以马内利翻出来就是"神与我们同在"。）<small>马太福音 1:23</small></div><div class="verse" style="text-align:start">神爱世人，甚至将他的独生子赐给他们，叫一切信他的，不至灭亡，反得永生。<small>约翰福音 3:16</small></div><p>伯利恒之星：<b>${esc(TEAMS[best].n)}</b></p></div><div class="card"><h3>队伍排行</h3>${teamBoard()}</div><div class="card"><h3>最亮的星（个人）</h3>${perBoard(5)}</div><div class="card"><h3>分享时间</h3><p>今晚哪一刻，让你对圣诞有了新的认识？</p>${hasHC(room)?'<p>宫廷队请想一想：希律为什么拒绝这位新生的王？我们心里有没有像希律一样，不愿意让出王位的地方？</p>':''}</div>`}
 
@@ -672,6 +740,8 @@ function bigView(){const p=phase();const k='c'+room.ch;const lab=p==='lobby'?'�
  if(p==='lobby')o+=`<div><p class="latin">Room</p><div class="codebig goldtext">${esc(room.code)}</div><div class="qr" id="qr"></div></div>`;
  if(['play','vote','result'].includes(p))o+=`<div class="card" style="max-width:900px;margin:0 auto;font-size:24px;font-family:var(--serif)">${esc(SIT[room.ch].t)}</div>`;
  if(p==='result')o+=`<div class="card" style="max-width:1000px;margin:0 auto;text-align:start">${duelResult(k)}</div>`;
+ if(p==='vote')o+=`<div class="card" style="max-width:1000px;margin:0 auto;text-align:start"><h3>宣读顺序</h3>${activeTeams(room).map((tm,i)=>{const pk=teamPick(room,room.ch,tm);const w=pk?.by?seats(room)[+pk.by.slice(1)-1]:null;return `<p style="font-size:20px">${i+1}. <b>${esc(TEAMS[tm].n)}</b>${w?' · '+esc(w.n):''}${pk?`<br><span style="font-family:var(--serif)">${esc(CARDS[pk.card][0])}</span> <span class="note">${esc(CARDS[pk.card][1])}</span>`:''}</p>`}).join('')}</div>`;
+ if(p==='finale')o+=`<div style="max-width:1100px;margin:0 auto;width:100%">${litPanel(true)}</div>`;
  o+=`<div class="card" style="max-width:1100px;margin:0 auto;width:100%">${teamBoard()}</div><div><button class="btn ghost sm" id="bigOff" type="button">离开大屏模式</button> <button class="btn sm" id="next" type="button">下一步</button></div></div>`;
  return o}
 function hostView(){if(!room)return `<main><div class="wrap"><p>正在连接房间……</p></div></main>`;if(local.big&&room.host===DEV)return bigView();
@@ -682,13 +752,17 @@ function hostView(){if(!room)return `<main><div class="wrap"><p>正在连接房�
  o+=`<div class="card hi"><h3>${p==='lobby'?'准备开始':p==='finale'?'尾声':'第'+room.ch+'章 '+esc(CH[room.ch].t)+' · '+esc(PH.find(x=>x[0]===p)[1])}</h3>${p!=='lobby'&&p!=='finale'&&p==='story'?`<p><b>主持词：</b>${esc(CH[room.ch].host)}</p>`:''}${p==='lobby'?'<p>等大家都进来、坐到各队营地，再按"下一步"开始第一章。</p>':''}
  <div class="row"><button class="btn ghost" id="prev" type="button">上一步</button><button class="btn" id="next" type="button">下一步</button>${room.end?`<button class="btn ghost sm" id="add60" type="button">倒数加 1 分钟</button>`:''}<button class="btn ghost sm" id="bigOn" type="button">大屏模式（投到电视）</button></div></div>`;
  if(p==='puzzle'){const lk=Object.entries(CH[room.ch].teams).filter(([t,d])=>d.lock&&activeTeams(room).includes(t));if(lk.length)o+=`<div class="card hi"><h3>本章暗号</h3>${lk.map(([t,d])=>`<p><b>${esc(TEAMS[t].n)}</b>：${d.lock.holder==='HOST'?'<span class="okt">由你给</span>':'由'+esc(role(d.lock.holder).n)+'给'} · 暗号 <b>${esc(d.lock.code)}</b><br><span class="note">${esc(d.lock.holder==='HOST'?d.lock.say:d.lock.ask)}</span></p>`).join('')}</div>`;o+=`<div class="card"><h3>各队进度</h3><table><tr><th>队伍</th><th>谜题</th><th>抉择</th><th>提示</th><th>操作</th></tr>${activeTeams(room).map(t=>{const d=CH[room.ch].teams[t];const sv=room.solved?.[k]?.[t];const ch=room.choices?.[k]?.[t];const h=room.hints?.[k]?.[t]||{};
-  return `<tr><td>${esc(TEAMS[t].n)}</td><td>${d?.pz?(sv?'<span class="okt">已解开</span>':(d.lock&&!room.unlocked?.[k]?.[t]?'待解锁':'进行中')):'—'}</td><td>${ch!=null&&d?.ch?esc(d.ch.o[ch]):'—'}</td><td>${[h.h1&&'一',h.h2&&'二',h.host&&'主持人'].filter(Boolean).join('、')||'—'}</td><td>${d?.pz&&!sv&&!h.host?`<button class="btn ghost sm" data-hh="${t}" type="button">主持人提示（扣 2）</button>`:''}${h.host?`<div class="note">${esc(d.pz.host)}</div>`:''}</td></tr>`}).join('')}</table>
-  ${!hasHC(room)?`<p><button class="btn ghost sm" id="evt" type="button">触发随机宫廷事件</button></p>`:''}</div>`}
+  return `<tr><td>${esc(TEAMS[t].n)}</td><td>${d?.pz?(sv?'<span class="okt">已解开</span>':(d.lock&&!room.unlocked?.[k]?.[t]?'待解锁':'进行中')):'—'}</td><td>${ch!=null&&d?.ch?esc(d.ch.o[ch]):'—'}</td><td>${[h.h2&&'二',h.host&&'主持人'].filter(Boolean).join('、')||'—'}${d?.pz?`<div class="note">线索在：${esc(seatLabel(clueSeat(room,room.ch,t)))}</div>`:''}</td><td>${d?.pz&&!sv&&!h.host?`<button class="btn ghost sm" data-hh="${t}" type="button">主持人提示（扣 2）</button>`:''}${h.host?`<div class="note">${esc(d.pz.host)}</div>`:''}</td></tr>`}).join('')}</table>
+  ${!hasHC(room)?`<p><button class="btn ghost sm" id="evt" type="button">触发随机宫廷事件</button></p>`:''}</div>`;
+  if(hasHC(room)){const cg=Object.entries(room.caught?.[k]||{}).filter(([,v])=>v);const it=Object.entries(room.intel?.[k]||{});if(cg.length||it.length)o+=`<div class="card"><h3>宫廷情报</h3>${it.map(([t,x])=>`<p>抢答 ${esc(TEAMS[t].n)}：${x.ok?'<span class="okt">成功 +2</span>':'没答对'}</p>`).join('')}${cg.map(([t])=>`<p>${esc(TEAMS[t].n)} 抓到探子（宫廷队 -1） <button class="btn ghost sm" data-uncatch="${t}" type="button">撤销</button></p>`).join('')}</div>`}
+  if(SKILL_ON){const rows=activeTeams(room).filter(t=>SKILL[room.ch]?.[t]);o+=`<div class="card"><h3>本章专长任务</h3><table><tr><th>队伍</th><th>角色</th><th>任务</th><th>判定</th></tr>${rows.map(t=>{const sk=SKILL[room.ch][t],who=skillSeat(room,room.ch,t),dn=room.skill?.[k]?.[t];return `<tr><td>${esc(TEAMS[t].n)}</td><td>${esc(seatLabel(who))}</td><td>${esc(sk.task)}<div class="note">${esc(sk.judge)}</div></td><td>${dn?`<span class="okt">已完成 ✓</span> <button class="btn ghost sm" data-sk="${t}:0" type="button">撤销</button>`:`<button class="btn sm" data-sk="${t}:1" type="button">完成 +1</button>`}</td></tr>`}).join('')}</table></div>`}
+ }
  const act=Object.entries(room.obs?.[k]||{}).filter(([,o])=>!o.res);
  if(act.length)o+=`<div class="card"><h3>进行中的阻碍</h3>${act.map(([id,ob])=>`<p><b>${esc(TEAMS[ob.target].n)}</b>：${esc(OBS[ob.type][0])}（${ob.by==='hc'?'宫廷队':'宫廷事件'}）</p><div class="row"><button class="btn sm" data-ores="${id}:verse" type="button">经文化解（对方加 1）</button><button class="btn ghost sm" data-ores="${id}:act" type="button">完成挑战解除</button></div>`).join('')}</div>`;
  if(['vote','result'].includes(p))o+=`<div class="card"><h3>经文对决：${esc(SIT[room.ch].t)}</h3>${duelResult(k)}</div>`;
- if(p==='play')o+=`<div class="card"><h3>经文对决</h3><p>情境：${esc(SIT[room.ch].t)}</p><p>已出牌：${Object.keys(room.duel?.[k]?.plays||{}).length} / ${Object.keys(room.players||{}).length} 人</p></div>`;
- if(p==='finale')o+=finale();
+ if(p==='play')o+=`<div class="card"><h3>经文对决：队内选牌</h3><p>情境：${esc(SIT[room.ch].t)}</p>${activeTeams(room).map(t=>{const lk=room.duel?.[k]?.team?.[t];return `<p>${esc(TEAMS[t].n)}：${lk?'<span class="okt">已确定代表牌</span>':'商量中'}</p>`}).join('')}<p class="note">时间到还没确定的队，系统会用队里最多人推荐的那张。</p></div>`;
+ if(p==='vote')o+=`<div class="card hi"><h3>宣读顺序</h3><p>请按顺序点名，每队宣读人站起来念经文并说一句理由，然后大家用手机投票。</p><ol>${activeTeams(room).map(t=>{const pk=teamPick(room,room.ch,t);const w=pk?.by?st[+pk.by.slice(1)-1]:null;return `<li>${esc(TEAMS[t].n)}${w?' · '+esc(seatLabel(w)):''}</li>`}).join('')}</ol></div>`;
+ if(p==='finale')o+=litPanel(true)+finale();
  if(me&&me.code===room.code&&room.players?.["s"+me.seat]?.dev===DEV)o+=`<nav class="dock" aria-label="切换"><button type="button" id="toPlay">${ICO.card}回到试玩身份（${me.seat} 号）</button></nav>`;
  o+=`<div class="card"><h3>队伍排行</h3>${teamBoard()}<form id="adjF" class="row" style="margin-top:12px"><label>手动加减分<select id="adjT">${activeTeams(room).map(t=>`<option value="${t}">${esc(TEAMS[t].n)}</option>`).join('')}</select></label><button class="btn ghost sm" data-adj="1" type="button">加 1</button><button class="btn ghost sm" data-adj="-1" type="button">减 1</button></form></div>`;
  o+=`<div class="card"><h3>个人星光前五名</h3>${perBoard(5)}</div>`;
@@ -696,9 +770,10 @@ function hostView(){if(!room)return `<main><div class="wrap"><p>正在连接房�
  return o+'</div></main>'}
 
 function botTick(){if(!room||!room.bots||room.host!==DEV)return;const p=room.ph,c=room.ch;if(c<1||c>5||!['play','vote'].includes(p))return;const key=room.code+c+p;local.botDone=local.botDone||{};if(local.botDone[key])return;local.botDone[key]=1;
- const k='c'+c;setTimeout(async()=>{for(const[st,pl]of Object.entries(room.players||{})){if(pl.dev!=='bot')continue;const seat=+st.slice(1);const r=rng(room.code+st+c+p);
-  if(p==='play'){const h=hand(room,seat,c);const g=h.filter(i=>cardKind(c,i)==='good');const pick=g.length&&r()<.6?g[0]:h[Math.floor(r()*h.length)];await S.set('duel/'+k+'/plays/'+st,pick)}
-  else{const plays=Object.entries(room.duel?.[k]?.plays||{}).filter(([x])=>x!==st);if(!plays.length)continue;const gp=plays.filter(([,i])=>cardKind(c,i)==='good');const pool=gp.length&&r()<.6?gp:plays;await S.set('duel/'+k+'/votes/'+st,pool[Math.floor(r()*pool.length)][0])}}},1200)}
+ const k='c'+c;setTimeout(async()=>{const st=seats(room);for(const[sk,pl]of Object.entries(room.players||{})){if(pl.dev!=='bot')continue;const seat=+sk.slice(1);const r=rng(room.code+sk+c+p);const tm=st[seat-1]?.t;
+  if(p==='play'){const h=hand(room,seat,c);const g=h.filter(i=>cardKind(c,i)==='good');const pick=g.length&&r()<.6?g[0]:h[Math.floor(r()*h.length)];await S.set('duel/'+k+'/plays/'+sk,pick);
+   const humans=st.filter(x=>x.t===tm&&room.players?.['s'+x.seat]&&room.players['s'+x.seat].dev!=='bot');if(!humans.length)await S.setIfAbsent('duel/'+k+'/team/'+tm,{card:pick,by:sk})}
+  else{const ts=activeTeams(room).filter(x=>x!==tm&&teamPick(room,c,x));if(!ts.length)continue;const gp=ts.filter(x=>cardKind(c,teamPick(room,c,x).card)==='good');const pool=gp.length&&r()<.6?gp:ts;await S.set('duel/'+k+'/votes/'+sk,pool[Math.floor(r()*pool.length)])}}},1200)}
 function render(){
  const act=document.activeElement;const fid=act&&act.id;const sel=act&&act.selectionStart;
  document.querySelectorAll('input,select').forEach(e=>{if(e.id)drafts[e.id]=e.value});
@@ -750,6 +825,9 @@ function bind(){
   on('[data-ch]','click',async e=>{await S.setIfAbsent('choices/'+k+'/'+s.t,+e.currentTarget.dataset.ch)});
   on('[data-play]','click',async e=>{await S.set('duel/'+k+'/plays/s'+me.seat,+e.currentTarget.dataset.play)});
   on('[data-vote]','click',async e=>{await S.set('duel/'+k+'/votes/s'+me.seat,e.currentTarget.dataset.vote)});
+  on('[data-lock]','click',async e=>{await S.setIfAbsent('duel/'+k+'/team/'+s.t,{card:+e.currentTarget.dataset.lock,by:'s'+me.seat})});
+  const cs=$('#catchSpy');if(cs)cs.onclick=async()=>{await S.setIfAbsent('caught/'+k+'/'+s.t,true)};
+  const itf=$('#itF');if(itf)itf.onsubmit=async e=>{e.preventDefault();const t=$('#itT').value;const pz=CH[room.ch].teams[t]?.pz;const ok=!!pz&&pz.ans.map(norm).includes(norm($('#itA').value));drafts.itA='';await S.setIfAbsent('intel/'+k+'/'+t,{ok,by:me.seat,at:Date.now()})};
   const of=$('#obF');if(of)of.onsubmit=async e=>{e.preventDefault();await S.set('obs/'+k+'/o'+Date.now(),{by:'hc',target:$('#obT').value,type:+$('#obK').value,from:me.seat})};
  }
  if(view==='host'&&room){const k='c'+room.ch;
@@ -758,6 +836,10 @@ function bind(){
   const pv=$('#prev');if(pv)pv.onclick=()=>{const p=phase();if(p==='lobby')return;if(p==='finale')return setPh(5,'result');const i=PH.findIndex(x=>x[0]===p);if(i>0)return setPh(room.ch,PH[i-1][0]);if(room.ch===1)return setPh(0,'story');return setPh(room.ch-1,'result')};
   const a6=$('#add60');if(a6)a6.onclick=()=>S.set('end',Math.max(Date.now(),room.end)+60000);
   on('[data-hh]','click',e=>S.set('hints/'+k+'/'+e.currentTarget.dataset.hh+'/host',true));
+  const ln=$('#litNext');if(ln)ln.onclick=()=>S.set('lit',Math.min(KEYW.length,(room.lit||0)+1));
+  const lb=$('#litBack');if(lb)lb.onclick=()=>S.set('lit',Math.max(0,(room.lit||0)-1));
+  on('[data-uncatch]','click',e=>S.set('caught/'+k+'/'+e.currentTarget.dataset.uncatch,null));
+  on('[data-sk]','click',e=>{const[t,v]=e.currentTarget.dataset.sk.split(':');S.set('skill/'+k+'/'+t,v==='1'?true:null)});
   on('[data-ores]','click',e=>{const[id,r]=e.currentTarget.dataset.ores.split(':');S.set('obs/'+k+'/'+id+'/res',r)});
   const ev=$('#evt');if(ev)ev.onclick=()=>{const hit=new Set(Object.values(room.obs?.[k]||{}).map(o=>o.target));const tg=['mj','sh','mg','an'].filter(t=>!hit.has(t));if(!tg.length)return;S.set('obs/'+k+'/o'+Date.now(),{by:'event',target:tg[Math.floor(Math.random()*tg.length)],type:Math.floor(Math.random()*OBS.length)})};
   on('[data-adj]','click',e=>S.set('adj/a'+Date.now(),{team:$('#adjT').value,d:+e.currentTarget.dataset.adj}));
