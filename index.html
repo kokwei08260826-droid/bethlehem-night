@@ -471,9 +471,9 @@ const CH=[null,
    mean:'好消息改变的不是环境，而是人。牧羊人回到同样的生活，却带着全新的喜乐。',
    pz:{q:'最后的关键词：天使报的是『大喜的信息，是关乎____的』。（填两个字）',ref:'路加福音 2:10',type:'text',ans:['万民','万人'],h1:'路加福音 2:10。',h2:'意思是"所有的人"。',host:'万＿'}},
   mg:{scene:'回东方的路很长，但博士们心里满了喜乐。他们走了几千里路，只为了跪在一个孩子面前。',
-   verse:['那生下来作犹太人之王的在哪里？','马太福音 2:2'],
-   mean:'外邦的博士称他为"犹太人之王"，后来十字架上的牌子也写着"犹太人的王"（约翰福音 19:19）。从出生到十字架，他都是王。',
-   pz:{q:'最后的关键词：博士称这孩子是什么？『那生下来作____的在哪里？』（五个字）',ref:'马太福音 2:2',type:'text',ans:['犹太人之王','犹太人的王','犹太王'],h1:'马太福音 2:2。',h2:'是一个君王的称号。',host:'犹太人之＿'}},
+   verse:['父差子作世人的救主；这是我们所看见且作见证的。','约翰一书 4:14'],
+   mean:'博士们是外邦人，却是最早来敬拜他的人之一。这告诉我们，耶稣不只是一个民族的王，而是每一个人的救主。',
+   pz:{q:'最后的关键词：『父差子作____』（五个字）',ref:'约翰一书 4:14',type:'text',ans:['世人的救主','世人救主','救世主','救主'],h1:'约翰一书 4:14。',h2:'是"全世界的人"的救主。',host:'世人的＿＿'}},
   an:{scene:'天上再一次响起赞美。神的计划完成了第一步：神亲自来到人间，和人住在一起。',
    verse:['必有童女怀孕生子，人要称他的名为以马内利。（以马内利翻出来就是"神与我们同在"。）','马太福音 1:23'],
    mean:'这就是圣诞的意义：不是人努力爬上天，而是神降卑来到我们中间。',
@@ -558,7 +558,7 @@ function teamPick(room,c,tm){const d=room.duel?.['c'+c]||{};const lk=d.team?.[tm
  const mates=new Set(seats(room).filter(x=>x.t===tm).map(x=>'s'+x.seat));const cnt={};let first={};
  for(const[st,i]of Object.entries(d.plays||{})){if(!mates.has(st))continue;cnt[i]=(cnt[i]||0)+1;if(first[i]==null)first[i]=st}
  const best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];return best==null?null:{card:+best,by:first[best],auto:true}}
-const KEYW=[['mj','耶稣'],['hc','独生子'],['mg','犹太人之王'],['an','神与我们同在'],['sh','万民']];
+const KEYW=[['mj','耶稣'],['hc','独生子'],['mg','世人的救主'],['an','神与我们同在'],['sh','万民']];
 function scores(room){
  const t={};TK.forEach(k=>t[k]=0);const per={};const catchup={};
  for(let c=1;c<=5;c++){const k='c'+c;
@@ -573,9 +573,10 @@ function scores(room){
    for(const tm of activeTeams(room)){const pk=teamPick(room,c,tm);if(!pk)continue;if(cardKind(c,pk.card)==='good')t[tm]+=1;if(pk.by&&vc[tm])per[pk.by]=(per[pk.by]||0)+vc[tm]}}
   for(const o of Object.values(room.intel?.[k]||{})){if(o&&o.ok)t.hc+=2}
   for(const v of Object.values(room.caught?.[k]||{})){if(v)t.hc-=1}
-  if(SKILL_ON)for(const[tm,v]of Object.entries(room.skill?.[k]||{})){if(v&&t[tm]!=null)t[tm]+=1}
+  if(SKILL_ON)for(const[tm,v]of Object.entries(room.skill?.[k]||{})){if(v&&t[tm]!=null){t[tm]+=1;const w=skillSeat(room,c,tm);if(w)per['s'+w.seat]=(per['s'+w.seat]||0)+1}}
  }
  for(const a of Object.values(room.adj||{}))t[a.team]+=a.d;
+ for(const a of Object.values(room.padj||{}))if(a&&a.seat)per[a.seat]=(per[a.seat]||0)+a.d;
  return{t,per,catchup};
 }
 
@@ -723,13 +724,13 @@ function storyBody(d){if(!d)return'';return `<p class="scene">${esc(d.scene||'')
 function storyCard(s,d){return `<div class="card"><div class="latin">Chapter ${ROMAN[room.ch]} · ${esc(TEAMS[s.t].n)}</div><h2 class="goldtext">${esc(CH[room.ch].t)}</h2>${storyBody(d)}<p class="note">请一位队友把画面和经文读给大家听，再一起看看"解释"。接下来就是解谜时间。</p></div>`}
 function clueCards(s){if(phase()!=='puzzle')return'';const c=room.ch;return activeTeams(room).filter(tm=>tm!==s.t&&CH[c].teams[tm]?.pz).filter(tm=>clueSeat(room,c,tm)?.seat===s.seat).map(tm=>`<div class="card hi"><div class="latin">Clue</div><h3>你手上有${esc(TEAMS[tm].n)}的线索</h3><p>如果${esc(TEAMS[tm].n)}有人来问你，告诉他们：</p><p class="goldtext" style="font-size:18px">${esc(CH[c].teams[tm].pz.h1)}</p><p class="note">他们要自己走过来问，不要主动去说。</p></div>`).join('')}
 function skillCard(s){if(!SKILL_ON)return'';const c=room.ch;if(c<1||c>5||!['story','puzzle'].includes(phase()))return'';const sk=SKILL[c]?.[s.t];if(!sk)return'';const who=skillSeat(room,c,s.t);const done=room.skill?.['c'+c]?.[s.t];
- if(who&&who.seat===me.seat)return `<div class="card hi"><div class="latin">Skill Moment</div><h3>专长时刻</h3><p>${esc(sk.task)}</p>${done?'<p class="okt">主持人已判定完成，全队 +1 星。</p>':'<p class="note">完成后主持人会替你们加 1 颗星。</p>'}</div>`;
+ if(who&&who.seat===me.seat)return `<div class="card hi"><div class="latin">Skill Moment</div><h3>专长时刻</h3><p>${esc(sk.task)}</p>${done?'<p class="okt">主持人已判定完成：全队 +1 星，你的个人星光 +1。</p>':'<p class="note">完成后主持人会替全队加 1 颗星，你自己的个人星光也 +1。</p>'}</div>`;
  return `<p class="note">本章由 ${esc(seatLabel(who))} 完成专长任务${done?'（已完成 ✓）':''}，请配合他。</p>`}
 function holderCards(s){return Object.entries(CH[room.ch].teams).filter(([tm,d])=>d.lock&&d.lock.holder===s.id&&activeTeams(room).includes(tm)).map(([tm,d])=>{const done=room.unlocked?.['c'+room.ch]?.[tm];
  return `<div class="card hi"><div class="latin">Secret Code</div><h3>你手上有${esc(TEAMS[tm].n)}的暗号</h3><p>${esc(d.lock.say)}</p><p>完成后，告诉他们暗号：<b class="goldtext" style="font-size:26px;letter-spacing:.2em">${esc(d.lock.code)}</b></p>${done?'<p class="okt">他们已经解锁了。</p>':''}</div>`}).join('')}
 function litPanel(ctrl){const n=room.lit||0;const ks=KEYW;const all=n>=ks.length;
  return `<div class="card hi" style="text-align:center"><div class="latin">All Roads Lead to Bethlehem</div><h2>点亮仪式</h2><div class="litrow">${ks.map(([tm,w],i)=>`<div class="litw ${i<n?'on':''}"><small>${esc(TEAMS[tm].n)}${tm==='hc'&&!hasHC(room)?'（主持人）':''}</small><b>${i<n?esc(w):'？'}</b></div>`).join('')}</div>
- ${all?`<p class="goldtext" style="font-size:24px;font-family:var(--serif);line-height:1.8">耶稣是神的独生子，是犹太人之王，是神与我们同在；这是赐给万民的大喜信息！</p><p>请全场一起齐声读出来。</p>`:`<p class="note">主持人每点亮一个词，那一队就走到场中央，大声念出自己的词。</p>`}
+ ${all?`<p class="goldtext" style="font-size:24px;font-family:var(--serif);line-height:1.8">耶稣是神的独生子，是世人的救主，是神与我们同在；这是赐给万民的大喜信息！</p><p>请全场一起齐声读出来。</p>`:`<p class="note">主持人每点亮一个词，那一队就走到场中央，大声念出自己的词。</p>`}
  ${ctrl?`<div class="row" style="justify-content:center">${all?'':`<button class="btn" id="litNext" type="button">点亮下一个</button>`}${n?`<button class="btn ghost sm" id="litBack" type="button">退回一个</button>`:''}</div>`:''}</div>`}
 function finale(){const{t}=scores(room);const best=activeTeams(room).filter(k=>k!=='hc').sort((a,b)=>t[b]-t[a])[0];
  return `<div class="card hi" style="text-align:center"><h2>点亮伯利恒之星</h2><div class="verse" style="text-align:start">"必有童女怀孕生子，人要称他的名为以马内利。"（以马内利翻出来就是"神与我们同在"。）<small>马太福音 1:23</small></div><div class="verse" style="text-align:start">神爱世人，甚至将他的独生子赐给他们，叫一切信他的，不至灭亡，反得永生。<small>约翰福音 3:16</small></div><p>伯利恒之星：<b>${esc(TEAMS[best].n)}</b></p></div><div class="card"><h3>队伍排行</h3>${teamBoard()}</div><div class="card"><h3>最亮的星（个人）</h3>${perBoard(5)}</div><div class="card"><h3>分享时间</h3><p>今晚哪一刻，让你对圣诞有了新的认识？</p>${hasHC(room)?'<p>宫廷队请想一想：希律为什么拒绝这位新生的王？我们心里有没有像希律一样，不愿意让出王位的地方？</p>':''}</div>`}
@@ -755,7 +756,7 @@ function hostView(){if(!room)return `<main><div class="wrap"><p>正在连接房�
   return `<tr><td>${esc(TEAMS[t].n)}</td><td>${d?.pz?(sv?'<span class="okt">已解开</span>':(d.lock&&!room.unlocked?.[k]?.[t]?'待解锁':'进行中')):'—'}</td><td>${ch!=null&&d?.ch?esc(d.ch.o[ch]):'—'}</td><td>${[h.h2&&'二',h.host&&'主持人'].filter(Boolean).join('、')||'—'}${d?.pz?`<div class="note">线索在：${esc(seatLabel(clueSeat(room,room.ch,t)))}</div>`:''}</td><td>${d?.pz&&!sv&&!h.host?`<button class="btn ghost sm" data-hh="${t}" type="button">主持人提示（扣 2）</button>`:''}${h.host?`<div class="note">${esc(d.pz.host)}</div>`:''}</td></tr>`}).join('')}</table>
   ${!hasHC(room)?`<p><button class="btn ghost sm" id="evt" type="button">触发随机宫廷事件</button></p>`:''}</div>`;
   if(hasHC(room)){const cg=Object.entries(room.caught?.[k]||{}).filter(([,v])=>v);const it=Object.entries(room.intel?.[k]||{});if(cg.length||it.length)o+=`<div class="card"><h3>宫廷情报</h3>${it.map(([t,x])=>`<p>抢答 ${esc(TEAMS[t].n)}：${x.ok?'<span class="okt">成功 +2</span>':'没答对'}</p>`).join('')}${cg.map(([t])=>`<p>${esc(TEAMS[t].n)} 抓到探子（宫廷队 -1） <button class="btn ghost sm" data-uncatch="${t}" type="button">撤销</button></p>`).join('')}</div>`}
-  if(SKILL_ON){const rows=activeTeams(room).filter(t=>SKILL[room.ch]?.[t]);o+=`<div class="card"><h3>本章专长任务</h3><table><tr><th>队伍</th><th>角色</th><th>任务</th><th>判定</th></tr>${rows.map(t=>{const sk=SKILL[room.ch][t],who=skillSeat(room,room.ch,t),dn=room.skill?.[k]?.[t];return `<tr><td>${esc(TEAMS[t].n)}</td><td>${esc(seatLabel(who))}</td><td>${esc(sk.task)}<div class="note">${esc(sk.judge)}</div></td><td>${dn?`<span class="okt">已完成 ✓</span> <button class="btn ghost sm" data-sk="${t}:0" type="button">撤销</button>`:`<button class="btn sm" data-sk="${t}:1" type="button">完成 +1</button>`}</td></tr>`}).join('')}</table></div>`}
+  if(SKILL_ON){const rows=activeTeams(room).filter(t=>SKILL[room.ch]?.[t]);o+=`<div class="card"><h3>本章专长任务</h3><table><tr><th>队伍</th><th>角色</th><th>任务</th><th>判定</th></tr>${rows.map(t=>{const sk=SKILL[room.ch][t],who=skillSeat(room,room.ch,t),dn=room.skill?.[k]?.[t];return `<tr><td>${esc(TEAMS[t].n)}</td><td>${esc(seatLabel(who))}</td><td>${esc(sk.task)}<div class="note">${esc(sk.judge)}</div></td><td>${dn?`<span class="okt">已完成 ✓（全队 +1，本人 +1）</span> <button class="btn ghost sm" data-sk="${t}:0" type="button">撤销</button>`:`<button class="btn sm" data-sk="${t}:1" type="button">完成 +1</button>`}</td></tr>`}).join('')}</table></div>`}
  }
  const act=Object.entries(room.obs?.[k]||{}).filter(([,o])=>!o.res);
  if(act.length)o+=`<div class="card"><h3>进行中的阻碍</h3>${act.map(([id,ob])=>`<p><b>${esc(TEAMS[ob.target].n)}</b>：${esc(OBS[ob.type][0])}（${ob.by==='hc'?'宫廷队':'宫廷事件'}）</p><div class="row"><button class="btn sm" data-ores="${id}:verse" type="button">经文化解（对方加 1）</button><button class="btn ghost sm" data-ores="${id}:act" type="button">完成挑战解除</button></div>`).join('')}</div>`;
@@ -764,7 +765,8 @@ function hostView(){if(!room)return `<main><div class="wrap"><p>正在连接房�
  if(p==='vote')o+=`<div class="card hi"><h3>宣读顺序</h3><p>请按顺序点名，每队宣读人站起来念经文并说一句理由，然后大家用手机投票。</p><ol>${activeTeams(room).map(t=>{const pk=teamPick(room,room.ch,t);const w=pk?.by?st[+pk.by.slice(1)-1]:null;return `<li>${esc(TEAMS[t].n)}${w?' · '+esc(seatLabel(w)):''}</li>`}).join('')}</ol></div>`;
  if(p==='finale')o+=litPanel(true)+finale();
  if(me&&me.code===room.code&&room.players?.["s"+me.seat]?.dev===DEV)o+=`<nav class="dock" aria-label="切换"><button type="button" id="toPlay">${ICO.card}回到试玩身份（${me.seat} 号）</button></nav>`;
- o+=`<div class="card"><h3>队伍排行</h3>${teamBoard()}<form id="adjF" class="row" style="margin-top:12px"><label>手动加减分<select id="adjT">${activeTeams(room).map(t=>`<option value="${t}">${esc(TEAMS[t].n)}</option>`).join('')}</select></label><button class="btn ghost sm" data-adj="1" type="button">加 1</button><button class="btn ghost sm" data-adj="-1" type="button">减 1</button></form></div>`;
+ o+=`<div class="card"><h3>队伍排行</h3>${teamBoard()}<form id="adjF" class="row" style="margin-top:12px"><label>手动加减分<select id="adjT">${activeTeams(room).map(t=>`<option value="${t}">${esc(TEAMS[t].n)}</option>`).join('')}</select></label><button class="btn ghost sm" data-adj="1" type="button">加 1</button><button class="btn ghost sm" data-adj="-1" type="button">减 1</button></form>
+ <form id="padjF" class="row" style="margin-top:12px"><label>个人星光<select id="padjS">${st.filter(x=>room.players?.['s'+x.seat]).map(x=>`<option value="s${x.seat}">${x.seat} 号 · ${esc(x.n)}${room.players['s'+x.seat].name?' · '+esc(room.players['s'+x.seat].name):''}</option>`).join('')}</select></label><button class="btn ghost sm" data-padj="1" type="button">加 1</button><button class="btn ghost sm" data-padj="-1" type="button">减 1</button></form><p class="note">看到有人表现好（答得好、演得投入），可以随时给个人星光。专长任务完成时，负责的人也会自动 +1。</p></div>`;
  o+=`<div class="card"><h3>个人星光前五名</h3>${perBoard(5)}</div>`;
  o+=`<details class="card"><summary><b>玩家与角色（${Object.keys(room.players||{}).length} / ${room.count} 已加入）</b></summary><table><tr><th>号码</th><th>角色</th><th>队伍</th><th>状态</th></tr>${st.map(x=>{const pl=room.players?.['s'+x.seat];return `<tr><td>${x.seat}</td><td>${esc(x.n)}${pl?.name?' · '+esc(pl.name):''}</td><td>${esc(TEAMS[x.t].n)}</td><td>${pl&&pl.dev!=='bot'?'已加入':`${pl?'<span class="note">模拟玩家</span> ':''}<button class="btn ghost sm" data-as="${x.seat}" type="button">用这个身份试玩</button>`}</td></tr>`}).join('')}</table><p>${room.bots?'<span class="okt">测试模式已开：空位由模拟玩家补上，会自动出牌和投票。</span>':`<button class="btn ghost sm" id="botOn" type="button">测试模式：用模拟玩家补满空位</button>`}</p><p class="note">"用这个身份试玩"会把这部设备切换成该玩家的画面，方便你测试。回到主持台请点画面底部的"主持台"。测试投票：先开测试模式，再挑一个身份试玩。</p></details>`;
  return o+'</div></main>'}
@@ -842,6 +844,7 @@ function bind(){
   on('[data-sk]','click',e=>{const[t,v]=e.currentTarget.dataset.sk.split(':');S.set('skill/'+k+'/'+t,v==='1'?true:null)});
   on('[data-ores]','click',e=>{const[id,r]=e.currentTarget.dataset.ores.split(':');S.set('obs/'+k+'/'+id+'/res',r)});
   const ev=$('#evt');if(ev)ev.onclick=()=>{const hit=new Set(Object.values(room.obs?.[k]||{}).map(o=>o.target));const tg=['mj','sh','mg','an'].filter(t=>!hit.has(t));if(!tg.length)return;S.set('obs/'+k+'/o'+Date.now(),{by:'event',target:tg[Math.floor(Math.random()*tg.length)],type:Math.floor(Math.random()*OBS.length)})};
+  on('[data-padj]','click',e=>{const v=$('#padjS')?.value;if(v)S.set('padj/a'+Date.now(),{seat:v,d:+e.currentTarget.dataset.padj})});
   on('[data-adj]','click',e=>S.set('adj/a'+Date.now(),{team:$('#adjT').value,d:+e.currentTarget.dataset.adj}));
   const bo=$('#botOn');if(bo)bo.onclick=async()=>{for(let i=1;i<=room.count;i++){if(!room.players?.['s'+i])await S.set('players/s'+i,{dev:'bot',name:'模拟',at:Date.now()})}await S.set('bots',true)};
   on('[data-as]','click',async e=>{const seat=+e.currentTarget.dataset.as;await S.set('players/s'+seat,{dev:DEV,name:'',at:Date.now()});me={code:room.code,seat};ls.set('bn_me',JSON.stringify(me));view='play';render()});
