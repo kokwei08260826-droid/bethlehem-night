@@ -124,6 +124,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:start;
 .fnm .rule{width:60%;height:1px;margin:10px auto;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
 /* 章节开场 */
 .chap{position:fixed;inset:0;z-index:60;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 30%,rgba(90,20,36,.96),rgba(12,2,6,.99) 70%);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);animation:fadein 1.2s ease}
+.chimg{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin:10px 0 16px;box-shadow:0 10px 30px rgba(0,0,0,.45);border:1px solid rgba(246,226,176,.25)}
 .chap h1{font-size:clamp(64px,18vw,120px);margin:.1em 0}
 .chap .verse{max-width:28em;margin:18px auto;text-align:start}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
@@ -647,7 +648,7 @@ function teamBoard(){const{t}=scores(room);const ts=activeTeams(room);const mx=M
  return `<div class="teams">${ts.map(k=>{const pc=Math.max(4,Math.min(96,t[k]/mx*100));return `<div class="trow"><span class="tn"><span class="ico">${EM[k]}</span>${esc(TEAMS[k].n)}</span><div class="track"><i style="width:${pc}%"></i><span class="em" style="left:${pc}%">${EM[k]}</span><span class="goal">${STAR}</span></div><span class="n">${t[k]}</span></div>`}).join('')}</div>`}
 
 function chapOverlay(){if(!room||room.ch<1||room.ch>5||room.ph!=='story')return'';const k='bn_seen_'+room.code+'_'+room.ch+'_'+view;if(ls.get(k))return'';
- return `<div class="chap" id="chap" role="dialog" aria-label="第${room.ch}章"><div><div class="latin">Chapter ${ROMAN[room.ch]}</div><h1 class="goldtext">${esc(CH[room.ch].t)}</h1><div class="verse">${esc(CHV[room.ch][0])}<small>${esc(CHV[room.ch][1])}</small></div><button class="btn" id="chapGo" type="button">开始</button></div></div>`}
+ return `<div class="chap" id="chap" role="dialog" aria-label="第${room.ch}章" style="background-image:linear-gradient(180deg,rgba(12,2,6,.82),rgba(12,2,6,.94)),url(${IMG}ch${room.ch}.webp);background-size:cover;background-position:center"><div style="width:100%;max-width:760px"><img class="chimg" src="${IMG}ch${room.ch}.webp" alt="" onerror="this.remove()" style="margin:0 auto 6px"><div class="latin">Chapter ${ROMAN[room.ch]}</div><h1 class="goldtext">${esc(CH[room.ch].t)}</h1><div class="verse">${esc(CHV[room.ch][0])}<small>${esc(CHV[room.ch][1])}</small></div><button class="btn" id="chapGo" type="button">开始</button></div></div>`}
 function dock(){return `<nav class="dock" aria-label="快速切换"><button type="button" data-sc="sec-task">${ICO.task}任务</button><button type="button" data-sc="sec-id">${ICO.card}身份</button><button type="button" data-sc="sec-rank">${ICO.rank}排行</button>${room&&room.host===DEV?`<button type="button" id="toHost">${ICO.task}主持台</button>`:''}</nav>`}
 
 function perBoard(n){const{per}=scores(room);const st=seats(room);const list=Object.entries(per).sort((a,b)=>b[1]-a[1]).slice(0,n);
@@ -721,7 +722,7 @@ function playView(){if(!room)return `<main><div class="wrap"><p>正在连接房�
  return o+'</div></main>'+dock()}
 
 function storyBody(d){if(!d)return'';return `<p class="scene">${esc(d.scene||'')}</p>${d.verse?`<div class="verse">${esc(d.verse[0])}<small>${esc(d.verse[1])}</small></div>`:''}${d.mean?`<div class="mean"><b>解释</b><p>${esc(d.mean)}</p></div>`:''}`}
-function storyCard(s,d){return `<div class="card"><div class="latin">Chapter ${ROMAN[room.ch]} · ${esc(TEAMS[s.t].n)}</div><h2 class="goldtext">${esc(CH[room.ch].t)}</h2>${storyBody(d)}<p class="note">请一位队友把画面和经文读给大家听，再一起看看"解释"。接下来就是解谜时间。</p></div>`}
+function storyCard(s,d){return `<div class="card"><div class="latin">Chapter ${ROMAN[room.ch]} · ${esc(TEAMS[s.t].n)}</div><h2 class="goldtext">${esc(CH[room.ch].t)}</h2><img class="chimg" src="${IMG}ch${room.ch}.webp" alt="" loading="lazy" onerror="this.remove()">${storyBody(d)}<p class="note">请一位队友把画面和经文读给大家听，再一起看看"解释"。接下来就是解谜时间。</p></div>`}
 function clueCards(s){if(phase()!=='puzzle')return'';const c=room.ch;return activeTeams(room).filter(tm=>tm!==s.t&&CH[c].teams[tm]?.pz).filter(tm=>clueSeat(room,c,tm)?.seat===s.seat).map(tm=>`<div class="card hi"><div class="latin">Clue</div><h3>你手上有${esc(TEAMS[tm].n)}的线索</h3><p>如果${esc(TEAMS[tm].n)}有人来问你，告诉他们：</p><p class="goldtext" style="font-size:18px">${esc(CH[c].teams[tm].pz.h1)}</p><p class="note">他们要自己走过来问，不要主动去说。</p></div>`).join('')}
 function skillCard(s){if(!SKILL_ON)return'';const c=room.ch;if(c<1||c>5||!['story','puzzle'].includes(phase()))return'';const sk=SKILL[c]?.[s.t];if(!sk)return'';const who=skillSeat(room,c,s.t);const done=room.skill?.['c'+c]?.[s.t];
  if(who&&who.seat===me.seat)return `<div class="card hi"><div class="latin">Skill Moment</div><h3>专长时刻</h3><p>${esc(sk.task)}</p>${done?'<p class="okt">主持人已判定完成：全队 +1 星，你的个人星光 +1。</p>':'<p class="note">完成后主持人会替全队加 1 颗星，你自己的个人星光也 +1。</p>'}</div>`;
@@ -736,7 +737,8 @@ function finale(){const{t}=scores(room);const best=activeTeams(room).filter(k=>k
  return `<div class="card hi" style="text-align:center"><h2>点亮伯利恒之星</h2><div class="verse" style="text-align:start">"必有童女怀孕生子，人要称他的名为以马内利。"（以马内利翻出来就是"神与我们同在"。）<small>马太福音 1:23</small></div><div class="verse" style="text-align:start">神爱世人，甚至将他的独生子赐给他们，叫一切信他的，不至灭亡，反得永生。<small>约翰福音 3:16</small></div><p>伯利恒之星：<b>${esc(TEAMS[best].n)}</b></p></div><div class="card"><h3>队伍排行</h3>${teamBoard()}</div><div class="card"><h3>最亮的星（个人）</h3>${perBoard(5)}</div><div class="card"><h3>分享时间</h3><p>今晚哪一刻，让你对圣诞有了新的认识？</p>${hasHC(room)?'<p>宫廷队请想一想：希律为什么拒绝这位新生的王？我们心里有没有像希律一样，不愿意让出王位的地方？</p>':''}</div>`}
 
 function bigView(){const p=phase();const k='c'+room.ch;const lab=p==='lobby'?'即将开始':p==='finale'?'尾声':PH.find(x=>x[0]===p)[1];
- let o=`<div class="big"><div><div class="latin">${p==='lobby'?'Bethlehem Night':p==='finale'?'Finale':'Chapter '+ROMAN[room.ch]}</div><h1 class="goldtext">${p==='lobby'||p==='finale'?'伯利恒之夜':esc(CH[room.ch].t)}</h1><p style="font-size:22px">${esc(lab)}</p></div>`;
+ const bi=p==='lobby'?0:p==='finale'?5:room.ch;
+ let o=`<div class="big"${bi?` style="background:linear-gradient(180deg,rgba(12,2,6,.45),rgba(12,2,6,.7) 45%,rgba(12,2,6,.94)),url(${IMG}ch${bi}.webp) center/cover fixed"`:''}><div><div class="latin">${p==='lobby'?'Bethlehem Night':p==='finale'?'Finale':'Chapter '+ROMAN[room.ch]}</div><h1 class="goldtext">${p==='lobby'||p==='finale'?'伯利恒之夜':esc(CH[room.ch].t)}</h1><p style="font-size:22px">${esc(lab)}</p></div>`;
  if(room.end)o+=`<div class="cdbig" id="cd">${cd()}</div>`;
  if(p==='lobby')o+=`<div><p class="latin">Room</p><div class="codebig goldtext">${esc(room.code)}</div><div class="qr" id="qr"></div></div>`;
  if(['play','vote','result'].includes(p))o+=`<div class="card" style="max-width:900px;margin:0 auto;font-size:24px;font-family:var(--serif)">${esc(SIT[room.ch].t)}</div>`;
