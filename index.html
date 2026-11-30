@@ -67,7 +67,8 @@ summary::after{content:"＋";float:right;color:var(--gold)}details[open] summary
 .back img+.cbf{display:none}
 .kt{display:inline-block;font:600 12px "Noto Sans SC";padding:1px 8px;border-radius:99px;margin-inline-end:4px;vertical-align:1px}.kt.good{background:rgba(120,200,140,.22);color:#a8e6b8}.kt.close{background:rgba(246,226,176,.16);color:var(--gold2)}.kt.unrel{background:rgba(255,255,255,.08);color:#bbb}
 .netdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-start:10px;vertical-align:middle}.netdot.on{background:#5fd38a;box-shadow:0 0 8px #5fd38a}.netdot.off{background:#f2c14e;box-shadow:0 0 8px #f2c14e;animation:blink 1s infinite}@keyframes blink{50%{opacity:.3}}
-.litrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}.litw{min-width:120px;padding:12px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);opacity:.45;transition:all .6s}.litw small{display:block;font-size:12px;color:var(--gold2)}.litw b{font-family:var(--serif);font-size:22px}.litw.on{opacity:1;background:rgba(246,226,176,.14);border-color:var(--gold);box-shadow:0 0 24px rgba(246,210,130,.35)}
+.litrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}.litw{min-width:120px;padding:12px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);opacity:.45;transition:all .6s}.litw small{display:block;font-size:12px;color:var(--gold2)}.litw b{font-family:var(--serif);font-size:22px}.litw.cur{opacity:.9;border-color:var(--gold2);animation:blink 1.6s infinite}.litnow{margin:14px auto;max-width:680px;padding:14px 18px;border-radius:18px;background:rgba(246,226,176,.08);border:1px solid rgba(246,226,176,.3)}.litnow.mine{background:rgba(246,226,176,.18);border-color:var(--gold);box-shadow:0 0 30px rgba(246,210,130,.35)}.litnow h3{margin:.3em 0 .6em;line-height:1.5}
+.litw.on{opacity:1;background:rgba(246,226,176,.14);border-color:var(--gold);box-shadow:0 0 24px rgba(246,210,130,.35)}
 .scene{font-family:var(--serif);font-size:18px;line-height:1.9;color:var(--ivory);margin:10px 0}
 .mean{background:rgba(255,255,255,.05);border:1px solid rgba(212,175,95,.25);border-radius:14px;padding:12px 14px;margin:12px 0}.mean b{color:var(--gold)}.mean p{margin:6px 0 0;line-height:1.8}
 .verse small{display:block;font:500 13px "Noto Sans SC";color:var(--gold);margin-top:4px;letter-spacing:.08em}
@@ -711,7 +712,7 @@ function duelResult(k){const c=+k.slice(1),d=room.duel?.[k]||{},sit=SIT[c],st=se
 function playView(){if(!room)return `<main><div class="wrap"><p>正在连接房间……</p></div></main>`;const s=myInfo();if(!s)return `<main><div class="wrap"><p class="err">号码不在本场人数里。</p><button class="btn" data-go="home">返回</button></div></main>`;
  const p=phase();const open=ls.get(revKey())==='1';let o=topbar()+'<main><div class="wrap">'+DEMO();
  if(p==='lobby'){o+=`<div style="text-align:center"><div class="latin">Your Role</div><h2>${open?'你的身份':'你的身份卡'}</h2>${open?'':'<p class="note">确认旁边没人在看，点一下卡牌翻开。</p>'}</div>${tcard(s,false)}<div id="sec-id">${open?cardInfo(s):''}</div><div class="card" id="sec-task"><h3>等待主持人开始</h3><p>你的号码是 <b class="goldtext" style="font-size:22px">${me.seat}</b> 号。换手机重新进入时要填这个号码。</p><p>读完你的身份卡，等主持人开始第一章。</p></div><details class="card"><summary><b>怎么玩？</b></summary>${RULES}</details><div id="sec-rank"></div>`}
- else if(p==='finale'){o+=litPanel(false)+finale()}
+ else if(p==='finale'){o+=litPanel(false,s.t)+finale()}
  else{const d=CH[room.ch].teams[s.t];const act=CH[room.ch].acts?.[s.id];
   o+='<div id="sec-task"></div>'+obsBanner(s.t)+skillCard(s);
   if(act)o+=`<div class="card hi"><div class="latin">Mission</div><h3>你的任务</h3><p>${esc(act)}</p></div>`;
@@ -729,10 +730,20 @@ function skillCard(s){if(!SKILL_ON)return'';const c=room.ch;if(c<1||c>5||!['stor
  return `<p class="note">本章由 ${esc(seatLabel(who))} 完成专长任务${done?'（已完成 ✓）':''}，请配合他。</p>`}
 function holderCards(s){return Object.entries(CH[room.ch].teams).filter(([tm,d])=>d.lock&&d.lock.holder===s.id&&activeTeams(room).includes(tm)).map(([tm,d])=>{const done=room.unlocked?.['c'+room.ch]?.[tm];
  return `<div class="card hi"><div class="latin">Secret Code</div><h3>你手上有${esc(TEAMS[tm].n)}的暗号</h3><p>${esc(d.lock.say)}</p><p>完成后，告诉他们暗号：<b class="goldtext" style="font-size:26px;letter-spacing:.2em">${esc(d.lock.code)}</b></p>${done?'<p class="okt">他们已经解锁了。</p>':''}</div>`}).join('')}
-function litPanel(ctrl){const n=room.lit||0;const ks=KEYW;const all=n>=ks.length;
- return `<div class="card hi" style="text-align:center"><div class="latin">All Roads Lead to Bethlehem</div><h2>点亮仪式</h2><div class="litrow">${ks.map(([tm,w],i)=>`<div class="litw ${i<n?'on':''}"><small>${esc(TEAMS[tm].n)}${tm==='hc'&&!hasHC(room)?'（主持人）':''}</small><b>${i<n?esc(w):'？'}</b></div>`).join('')}</div>
- ${all?`<p class="goldtext" style="font-size:24px;font-family:var(--serif);line-height:1.8">耶稣是神的独生子，是世人的救主，是神与我们同在；这是赐给万民的大喜信息！</p><p>请全场一起齐声读出来。</p>`:`<p class="note">主持人每点亮一个词，那一队就走到场中央，大声念出自己的词。</p>`}
- ${ctrl?`<div class="row" style="justify-content:center">${all?'':`<button class="btn" id="litNext" type="button">点亮下一个</button>`}${n?`<button class="btn ghost sm" id="litBack" type="button">退回一个</button>`:''}</div>`:''}</div>`}
+const LITV={mj:['她将要生一个儿子，你要给他起名叫耶稣，因他要将自己的百姓从罪恶里救出来。','马太福音 1:21'],hc:['神爱世人，甚至将他的独生子赐给他们，叫一切信他的，不至灭亡，反得永生。','约翰福音 3:16'],mg:['父差子作世人的救主；这是我们所看见且作见证的。','约翰一书 4:14'],an:['必有童女怀孕生子，人要称他的名为以马内利。（以马内利翻出来就是"神与我们同在"。）','马太福音 1:23'],sh:['不要惧怕！我报给你们大喜的信息，是关乎万民的。','路加福音 2:10']};
+function litWho(tm){return tm==='hc'&&!hasHC(room)?'主持人':TEAMS[tm].n}
+function litPanel(ctrl,myT){const n=room.lit||0;const ks=KEYW;const all=n>=ks.length;const cur=all?null:ks[n];
+ let o=`<div class="card hi" style="text-align:center"><div class="latin">All Roads Lead to Bethlehem</div><h2>点亮仪式</h2>`;
+ if(n===0)o+=`<p>五个队伍会轮流走到场中央，朗读一节经文，点亮一个关于耶稣的词。五个词都亮起来，就会合成今晚最重要的一句话。</p>`;
+ o+=`<div class="litrow">${ks.map(([tm,w],i)=>`<div class="litw ${i<n?'on':''} ${i===n?'cur':''}"><small>${esc(litWho(tm))}</small><b>${i<n?esc(w):'？'}</b></div>`).join('')}</div>`;
+ if(cur){const[tm,w]=cur;const v=LITV[tm];const host=tm==='hc'&&!hasHC(room);const mine=myT&&myT===tm;
+  o+=`<div class="litnow${mine?' mine':''}"><p class="latin">第 ${n+1} 个 / 共 5 个</p>
+  <h3>${mine?'轮到你们了！':''}${host?'请主持人走到场中央，大声朗读下面这节经文':'请'+esc(TEAMS[tm].n)+'全体走到场中央，一起大声朗读下面这节经文'}</h3>
+  <div class="verse" style="text-align:start;font-size:20px">${esc(v[0])}<small>${esc(v[1])}</small></div>
+  <p class="note">念完后，主持人按"点亮"，关键词"${esc(w)}"就会亮起来。${myT&&!mine?'其他队请安静聆听，念完一起鼓掌。':''}</p></div>`}
+ else o+=`<p class="note">五个词都亮了！请全场一起站起来，齐声读出下面这句话：</p><p class="goldtext" style="font-size:24px;font-family:var(--serif);line-height:1.8">耶稣是神的独生子，是世人的救主，是神与我们同在；这是赐给万民的大喜信息！</p>`;
+ if(ctrl)o+=`<div class="row" style="justify-content:center">${cur?`<button class="btn" id="litNext" type="button">${esc(litWho(cur[0]))}念完了，点亮"${esc(cur[1])}"</button>`:''}${n?`<button class="btn ghost sm" id="litBack" type="button">退回一个</button>`:''}</div>`;
+ return o+'</div>'}
 function finale(){const{t}=scores(room);const best=activeTeams(room).filter(k=>k!=='hc').sort((a,b)=>t[b]-t[a])[0];
  return `<div class="card hi" style="text-align:center"><h2>点亮伯利恒之星</h2><div class="verse" style="text-align:start">"必有童女怀孕生子，人要称他的名为以马内利。"（以马内利翻出来就是"神与我们同在"。）<small>马太福音 1:23</small></div><div class="verse" style="text-align:start">神爱世人，甚至将他的独生子赐给他们，叫一切信他的，不至灭亡，反得永生。<small>约翰福音 3:16</small></div><p>伯利恒之星：<b>${esc(TEAMS[best].n)}</b></p></div><div class="card"><h3>队伍排行</h3>${teamBoard()}</div><div class="card"><h3>最亮的星（个人）</h3>${perBoard(5)}</div><div class="card"><h3>分享时间</h3><p>今晚哪一刻，让你对圣诞有了新的认识？</p>${hasHC(room)?'<p>宫廷队请想一想：希律为什么拒绝这位新生的王？我们心里有没有像希律一样，不愿意让出王位的地方？</p>':''}</div>`}
 
