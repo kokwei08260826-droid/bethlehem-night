@@ -67,7 +67,8 @@ summary::after{content:"＋";float:right;color:var(--gold)}details[open] summary
 .back img+.cbf{display:none}
 .kt{display:inline-block;font:600 12px "Noto Sans SC";padding:1px 8px;border-radius:99px;margin-inline-end:4px;vertical-align:1px}.kt.good{background:rgba(120,200,140,.22);color:#a8e6b8}.kt.close{background:rgba(246,226,176,.16);color:var(--gold2)}.kt.unrel{background:rgba(255,255,255,.08);color:#bbb}
 .netdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-start:10px;vertical-align:middle}.netdot.on{background:#5fd38a;box-shadow:0 0 8px #5fd38a}.netdot.off{background:#f2c14e;box-shadow:0 0 8px #f2c14e;animation:blink 1s infinite}@keyframes blink{50%{opacity:.3}}
-.litrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}.litw{min-width:120px;padding:12px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);opacity:.45;transition:all .6s}.litw small{display:block;font-size:12px;color:var(--gold2)}.litw b{font-family:var(--serif);font-size:22px}.litw.cur{opacity:.9;border-color:var(--gold2);animation:blink 1.6s infinite}.litnow{margin:14px auto;max-width:680px;padding:14px 18px;border-radius:18px;background:rgba(246,226,176,.08);border:1px solid rgba(246,226,176,.3)}.litnow.mine{background:rgba(246,226,176,.18);border-color:var(--gold);box-shadow:0 0 30px rgba(246,210,130,.35)}.litnow h3{margin:.3em 0 .6em;line-height:1.5}
+.litrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}.litw{min-width:120px;padding:12px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);opacity:.45;transition:all .6s}.litw small{display:block;font-size:12px;color:var(--gold2)}.litw b{font-family:var(--serif);font-size:22px}.readmine{border-color:var(--gold);box-shadow:0 0 30px rgba(246,210,130,.35)}
+.litw.cur{opacity:.9;border-color:var(--gold2);animation:blink 1.6s infinite}.litnow{margin:14px auto;max-width:680px;padding:14px 18px;border-radius:18px;background:rgba(246,226,176,.08);border:1px solid rgba(246,226,176,.3)}.litnow.mine{background:rgba(246,226,176,.18);border-color:var(--gold);box-shadow:0 0 30px rgba(246,210,130,.35)}.litnow h3{margin:.3em 0 .6em;line-height:1.5}
 .litw.on{opacity:1;background:rgba(246,226,176,.14);border-color:var(--gold);box-shadow:0 0 24px rgba(246,210,130,.35)}
 .scene{font-family:var(--serif);font-size:18px;line-height:1.9;color:var(--ivory);margin:10px 0}
 .mean{background:rgba(255,255,255,.05);border:1px solid rgba(212,175,95,.25);border-radius:14px;padding:12px 14px;margin:12px 0}.mean b{color:var(--gold)}.mean p{margin:6px 0 0;line-height:1.8}
@@ -487,7 +488,7 @@ const CH=[null,
   },
   acts:{}}
 ];
-const PH=[['story','剧情',120],['puzzle','解谜与抉择',480],['play','经文对决：队内选牌',120],['vote','经文对决：宣读与投票',180],['result','经文对决：结果',0]];
+const PH=[['story','剧情',0],['puzzle','解谜与抉择',480],['play','经文对决：队内选牌',120],['vote','经文对决：宣读与投票',180],['result','经文对决：结果',0]];
 const OBS=[['王的旨意','全队起立，绕本队营地走一圈，边走边齐声说"我们遵旨报名"。'],['盘查','每人轮流说出自己的角色名字，和自己从哪里来。'],['封锁','全队摆出"被城门拦住"的定格画面，保持 10 秒。']];
 
 /* ===== 同步层：Firebase（联网）或本机演示 ===== */
@@ -716,13 +717,21 @@ function playView(){if(!room)return `<main><div class="wrap"><p>正在连接房�
  else{const d=CH[room.ch].teams[s.t];const act=CH[room.ch].acts?.[s.id];
   o+='<div id="sec-task"></div>'+obsBanner(s.t)+skillCard(s);
   if(act)o+=`<div class="card hi"><div class="latin">Mission</div><h3>你的任务</h3><p>${esc(act)}</p></div>`;
-  if(p==='story')o+=storyCard(s,d);
+  if(p==='story')o+=readView(s);
   if(p==='puzzle')o+=`<details class="card"><summary><b>回顾本章剧情</b></summary>${storyBody(d)}</details>`+holderCards(s)+clueCards(s)+puzzleUI(s)+hcPanel(s);
   if(['play','vote','result'].includes(p))o+=duelUI(s);
   o+=`<div id="sec-id"><div style="text-align:center;margin-top:28px"><div class="latin">Your Role</div></div>${idcard(s)}</div><div class="card" id="sec-rank"><h3>队伍排行</h3>${teamBoard()}</div>`}
  return o+'</div></main>'+dock()}
 
 function storyBody(d){if(!d)return'';return `<p class="scene">${esc(d.scene||'')}</p>${d.verse?`<div class="verse">${esc(d.verse[0])}<small>${esc(d.verse[1])}</small></div>`:''}${d.mean?`<div class="mean"><b>解释</b><p>${esc(d.mean)}</p></div>`:''}`}
+function rdIdx(){const v=room.rd?.['c'+room.ch];return typeof v==='number'?v:-1}
+function readBlock(tm,mine,big){const d=CH[room.ch].teams[tm];if(!d)return'';const host=false;
+ return `<div class="card hi${mine?' readmine':''}" style="${big?'max-width:1000px;margin:0 auto;text-align:start;font-size:20px':''}"><div class="latin">Now Reading</div><h2 class="goldtext">现在由 ${esc(TEAMS[tm].n)} 朗读</h2>${mine?'<p class="okt" style="font-size:18px">轮到你们了！请一位队友站起来，大声念出下面的剧情。</p>':big?'':'<p class="note">请安静聆听，跟着一起读。</p>'}${storyBody(d)}</div>`}
+function readView(s){const ts=activeTeams(room),i=rdIdx(),cur=i>=0&&i<ts.length?ts[i]:null;let o='';
+ if(cur)o+=readBlock(cur,cur===s.t);else if(i>=ts.length)o+=`<div class="card"><p class="okt">各队剧情都念完了，等主持人进入解谜。</p></div>`;else o+=`<div class="card"><h3>剧情轮流朗读</h3><p>等一下各队会轮流站起来，念出自己队的剧情。轮到谁，大家的手机就会一起显示那一队的剧情。</p><p class="note">朗读顺序：${ts.map(t=>esc(TEAMS[t].n)).join(' → ')}</p></div>`;
+ if(cur!==s.t){const d=CH[room.ch].teams[s.t];const done=ts.indexOf(s.t)<i;o+=`<details class="card"${cur?'':' open'}><summary><b>我们队的剧情${done?'（已念过）':'（先准备）'}</b></summary>${storyCard(s,d)}</details>`}
+ ts.slice(0,Math.max(0,Math.min(i,ts.length))).filter(t=>t!==s.t).forEach(t=>{o+=`<details class="card"><summary><b>${esc(TEAMS[t].n)}的剧情（已念过）</b></summary>${storyBody(CH[room.ch].teams[t])}</details>`});
+ return o}
 function storyCard(s,d){return `<div class="card"><div class="latin">Chapter ${ROMAN[room.ch]} · ${esc(TEAMS[s.t].n)}</div><h2 class="goldtext">${esc(CH[room.ch].t)}</h2><img class="chimg" src="${IMG}ch${room.ch}.webp" alt="" loading="lazy" onerror="this.remove()">${storyBody(d)}<p class="note">请一位队友把画面和经文读给大家听，再一起看看"解释"。接下来就是解谜时间。</p></div>`}
 function clueCards(s){if(phase()!=='puzzle')return'';const c=room.ch;return activeTeams(room).filter(tm=>tm!==s.t&&CH[c].teams[tm]?.pz).filter(tm=>clueSeat(room,c,tm)?.seat===s.seat).map(tm=>`<div class="card hi"><div class="latin">Clue</div><h3>你手上有${esc(TEAMS[tm].n)}的线索</h3><p>如果${esc(TEAMS[tm].n)}有人来问你，告诉他们：</p><p class="goldtext" style="font-size:18px">${esc(CH[c].teams[tm].pz.h1)}</p><p class="note">他们要自己走过来问，不要主动去说。</p></div>`).join('')}
 function skillCard(s){if(!SKILL_ON)return'';const c=room.ch;if(c<1||c>5||!['story','puzzle'].includes(phase()))return'';const sk=SKILL[c]?.[s.t];if(!sk)return'';const who=skillSeat(room,c,s.t);const done=room.skill?.['c'+c]?.[s.t];
@@ -752,6 +761,7 @@ function bigView(){const p=phase();const k='c'+room.ch;const lab=p==='lobby'?'�
  let o=`<div class="big"${bi?` style="background:linear-gradient(180deg,rgba(12,2,6,.45),rgba(12,2,6,.7) 45%,rgba(12,2,6,.94)),url(${IMG}ch${bi}.webp) center/cover fixed"`:''}><div><div class="latin">${p==='lobby'?'Bethlehem Night':p==='finale'?'Finale':'Chapter '+ROMAN[room.ch]}</div><h1 class="goldtext">${p==='lobby'||p==='finale'?'伯利恒之夜':esc(CH[room.ch].t)}</h1><p style="font-size:22px">${esc(lab)}</p></div>`;
  if(room.end)o+=`<div class="cdbig" id="cd">${cd()}</div>`;
  if(p==='lobby')o+=`<div><p class="latin">Room</p><div class="codebig goldtext">${esc(room.code)}</div><div class="qr" id="qr"></div></div>`;
+ if(p==='story'&&room.ch>=1&&room.ch<=5){const ts=activeTeams(room),i=rdIdx();if(i>=0&&i<ts.length)o+=readBlock(ts[i],false,true)}
  if(['play','vote','result'].includes(p))o+=`<div class="card" style="max-width:900px;margin:0 auto;font-size:24px;font-family:var(--serif)">${esc(SIT[room.ch].t)}</div>`;
  if(p==='result')o+=`<div class="card" style="max-width:1000px;margin:0 auto;text-align:start">${duelResult(k)}</div>`;
  if(p==='vote')o+=`<div class="card" style="max-width:1000px;margin:0 auto;text-align:start"><h3>宣读顺序</h3>${activeTeams(room).map((tm,i)=>{const pk=teamPick(room,room.ch,tm);const w=pk?.by?seats(room)[+pk.by.slice(1)-1]:null;return `<p style="font-size:20px">${i+1}. <b>${esc(TEAMS[tm].n)}</b>${w?' · '+esc(w.n):''}${pk?`<br><span style="font-family:var(--serif)">${esc(CARDS[pk.card][0])}</span> <span class="note">${esc(CARDS[pk.card][1])}</span>`:''}</p>`}).join('')}</div>`;
@@ -763,7 +773,7 @@ function hostView(){if(!room)return `<main><div class="wrap"><p>正在连接房�
  const p=phase(),k='c'+room.ch,st=seats(room);const url=location.origin+location.pathname+'?room='+room.code;
  let o=topbar()+'<main><div class="wrap">'+DEMO();
  o+=`<div class="grid2"><div class="card"><p class="note">房间码</p><div class="codebig">${esc(room.code)}</div><p class="note">${room.count} 人场${hasHC(room)?'，有希律宫廷队':'，没有宫廷队（可用宫廷事件）'}</p>${room.pin?`<p class="note">主持密码：<b>${esc(room.pin)}</b>（只给协助的同工。主持手机没电时，用另一部设备在首页按"接管主持"）</p>`:''}</div><div class="card"><p class="note">扫码加入</p><div class="qr" id="qr"></div><p class="note" style="overflow-wrap:anywhere">${esc(url)}</p></div></div>`;
- o+=`<div class="card hi"><h3>${p==='lobby'?'准备开始':p==='finale'?'尾声':'第'+room.ch+'章 '+esc(CH[room.ch].t)+' · '+esc(PH.find(x=>x[0]===p)[1])}</h3>${p!=='lobby'&&p!=='finale'&&p==='story'?`<p><b>主持词：</b>${esc(CH[room.ch].host)}</p>`:''}${p==='lobby'?'<p>等大家都进来、坐到各队营地，再按"下一步"开始第一章。</p>':''}
+ o+=`<div class="card hi"><h3>${p==='lobby'?'准备开始':p==='finale'?'尾声':'第'+room.ch+'章 '+esc(CH[room.ch].t)+' · '+esc(PH.find(x=>x[0]===p)[1])}</h3>${p!=='lobby'&&p!=='finale'&&p==='story'?`<p><b>主持词：</b>${esc(CH[room.ch].host)}</p>`:''}${p==='lobby'?'<p>等大家都进来、坐到各队营地，再按"下一步"开始第一章。</p>':''}${p==='story'&&room.ch>=1&&room.ch<=5?(()=>{const ts=activeTeams(room),i=rdIdx();return `<div class="litnow" style="text-align:start"><b>剧情轮流朗读</b><ol>${ts.map((t,j)=>`<li>${esc(TEAMS[t].n)} ${j<i?'<span class="okt">已念完</span>':j===i?'<span class="goldtext">← 正在朗读</span>':''}</li>`).join('')}</ol><p class="note">切到哪一队，所有人的手机和大屏都会显示那一队的剧情。全部念完再按"下一步"进入解谜。</p><div class="row">${i<0?'<button class="btn" id="rdNext" type="button">开始朗读（第一队）</button>':i<ts.length?`<button class="btn" id="rdNext" type="button">${i===ts.length-1?'全部念完':'下一队：'+esc(TEAMS[ts[i+1]].n)}</button>`:''}${i>=0?'<button class="btn ghost sm" id="rdPrev" type="button">上一队</button>':''}</div></div>`})():''}
  <div class="row"><button class="btn ghost" id="prev" type="button">上一步</button><button class="btn" id="next" type="button">下一步</button>${room.end?`<button class="btn ghost sm" id="add60" type="button">倒数加 1 分钟</button>`:''}<button class="btn ghost sm" id="bigOn" type="button">大屏模式（投到电视）</button></div></div>`;
  if(p==='puzzle'){const lk=Object.entries(CH[room.ch].teams).filter(([t,d])=>d.lock&&activeTeams(room).includes(t));if(lk.length)o+=`<div class="card hi"><h3>本章暗号</h3>${lk.map(([t,d])=>`<p><b>${esc(TEAMS[t].n)}</b>：${d.lock.holder==='HOST'?'<span class="okt">由你给</span>':'由'+esc(role(d.lock.holder).n)+'给'} · 暗号 <b>${esc(d.lock.code)}</b><br><span class="note">${esc(d.lock.holder==='HOST'?d.lock.say:d.lock.ask)}</span></p>`).join('')}</div>`;o+=`<div class="card"><h3>各队进度</h3><table><tr><th>队伍</th><th>谜题</th><th>抉择</th><th>提示</th><th>操作</th></tr>${activeTeams(room).map(t=>{const d=CH[room.ch].teams[t];const sv=room.solved?.[k]?.[t];const ch=room.choices?.[k]?.[t];const h=room.hints?.[k]?.[t]||{};
   return `<tr><td>${esc(TEAMS[t].n)}</td><td>${d?.pz?(sv?'<span class="okt">已解开</span>':(d.lock&&!room.unlocked?.[k]?.[t]?'待解锁':'进行中')):'—'}</td><td>${ch!=null&&d?.ch?esc(d.ch.o[ch]):'—'}</td><td>${[h.h2&&'二',h.host&&'主持人'].filter(Boolean).join('、')||'—'}${d?.pz?`<div class="note">线索在：${esc(seatLabel(clueSeat(room,room.ch,t)))}</div>`:''}</td><td>${d?.pz&&!sv&&!h.host?`<button class="btn ghost sm" data-hh="${t}" type="button">主持人提示（扣 2）</button>`:''}${h.host?`<div class="note">${esc(d.pz.host)}</div>`:''}</td></tr>`}).join('')}</table>
@@ -851,6 +861,8 @@ function bind(){
   const pv=$('#prev');if(pv)pv.onclick=()=>{const p=phase();if(p==='lobby')return;if(p==='finale')return setPh(5,'result');const i=PH.findIndex(x=>x[0]===p);if(i>0)return setPh(room.ch,PH[i-1][0]);if(room.ch===1)return setPh(0,'story');return setPh(room.ch-1,'result')};
   const a6=$('#add60');if(a6)a6.onclick=()=>S.set('end',Math.max(Date.now(),room.end)+60000);
   on('[data-hh]','click',e=>S.set('hints/'+k+'/'+e.currentTarget.dataset.hh+'/host',true));
+  const rn=$('#rdNext');if(rn)rn.onclick=()=>S.set('rd/c'+room.ch,rdIdx()+1);
+  const rp=$('#rdPrev');if(rp)rp.onclick=()=>S.set('rd/c'+room.ch,Math.max(-1,rdIdx()-1));
   const ln=$('#litNext');if(ln)ln.onclick=()=>S.set('lit',Math.min(KEYW.length,(room.lit||0)+1));
   const lb=$('#litBack');if(lb)lb.onclick=()=>S.set('lit',Math.max(0,(room.lit||0)-1));
   on('[data-uncatch]','click',e=>S.set('caught/'+k+'/'+e.currentTarget.dataset.uncatch,null));
