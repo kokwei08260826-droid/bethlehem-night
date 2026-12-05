@@ -629,7 +629,7 @@ function setBg(){const wide=view==='host'||innerWidth>900;const src=IMG+(wide?'b
 const DEMO=()=>FIREBASE_CONFIG?'':`<div class="demo">演示模式：这个网址不会联网，只有同一部设备、同一个浏览器里的画面会同步。多部手机一起玩，请用 https://kokwei08260826-droid.github.io/bethlehem-night/ 开房间。</div>`;
 function cd(){if(!room?.end)return'';const s=Math.max(0,Math.round((room.end-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function topbar(){const p=phase();const lab=p==='lobby'?'等待开始':p==='finale'?'尾声':'第'+room.ch+'章 '+CH[room.ch].t+' · '+PH.find(x=>x[0]===p)[1];
- return `<div class="bar"><div class="wrap"><span class="latin">Room ${esc(room.code)}</span><span>${esc(lab)}</span><span class="cd" id="cd">${cd()}</span><button class="helpb" id="tourBtn" type="button" aria-label="新手教学">?</button>${FIREBASE_CONFIG?`<span class="netdot ${local.online===false?'off':'on'}" id="netdot" title="${local.online===false?'断线，重连中……':'已联网'}"></span>`:''}</div>${nowTip()?`<div class="wrap nowtip" id="nowTip">👉 ${esc(nowTip())}</div>`:''}</div>`}
+ return `<div class="bar"><div class="wrap"><span class="latin">Room ${esc(room.code)}</span><span>${esc(lab)}</span><span class="cd" id="cd">${cd()}</span>${view==='host'?'':'<button class="helpb" id="tourBtn" type="button" aria-label="新手教学">?</button>'}${FIREBASE_CONFIG?`<span class="netdot ${local.online===false?'off':'on'}" id="netdot" title="${local.online===false?'断线，重连中……':'已联网'}"></span>`:''}</div>${nowTip()?`<div class="wrap nowtip" id="nowTip">👉 ${esc(nowTip())}</div>`:''}</div>`}
 
 function home(){return `<header class="hero"><div class="wrap"><span class="cstar" style="color:#ffe9b0">${STAR}</span><div class="latin">Bethlehem Night · A Christmas Journey</div><h1 class="goldtext">伯利恒之夜</h1><p>一场 8 到 20 多人的圣诞沉浸式桌游。四支队伍各走一条通往伯利恒的路，解开预言、做出抉择、以经文对决，最后在马槽前相遇。</p></div></header>
 <main><div class="wrap">${DEMO()}
@@ -778,6 +778,7 @@ function hostView(){if(!room)return `<main><div class="wrap"><p>正在连接房�
  if(room.host!==DEV)return `<main><div class="wrap"><p class="err">你不是这个房间的主持人。</p><button class="btn" data-go="home">返回</button></div></main>`;
  const p=phase(),k='c'+room.ch,st=seats(room);const url=location.origin+location.pathname+'?room='+room.code;
  let o=topbar()+'<main><div class="wrap">'+DEMO();
+ o+=`<div class="card hi hostdo" id="hostDo"><div class="latin">Host · Now</div><h3>主持人现在要做</h3><p style="font-size:18px">${esc(hostTip())}</p></div>`;
  o+=`<div class="grid2"><div class="card" id="hRoom"><p class="note">房间码</p><div class="codebig">${esc(room.code)}</div><p class="note">${room.count} 人场${hasHC(room)?'，有希律宫廷队':'，没有宫廷队（可用宫廷事件）'}</p>${room.pin?`<p class="note">主持密码：<b>${esc(room.pin)}</b>（只给协助的同工。主持手机没电时，用另一部设备在首页按"接管主持"）</p>`:''}</div><div class="card"><p class="note">扫码加入</p><div class="qr" id="qr"></div><p class="note" style="overflow-wrap:anywhere">${esc(url)}</p></div></div>`;
  o+=`<div class="card hi" id="hCtl"><h3>${p==='lobby'?'准备开始':p==='finale'?'尾声':'第'+room.ch+'章 '+esc(CH[room.ch].t)+' · '+esc(PH.find(x=>x[0]===p)[1])}</h3>${p!=='lobby'&&p!=='finale'&&p==='story'?`<p><b>主持词：</b>${esc(CH[room.ch].host)}</p>`:''}${p==='lobby'?'<p>等大家都进来、坐到各队营地，再按"下一步"开始第一章。</p>':''}${p==='story'&&room.ch>=1&&room.ch<=5?(()=>{const ts=activeTeams(room),i=rdIdx();return `<div class="litnow" style="text-align:start"><b>剧情轮流朗读</b><ol>${ts.map((t,j)=>`<li>${esc(TEAMS[t].n)} ${j<i?'<span class="okt">已念完</span>':j===i?'<span class="goldtext">← 正在朗读</span>':''}</li>`).join('')}</ol><p class="note">切到哪一队，所有人的手机和大屏都会显示那一队的剧情。全部念完再按"下一步"进入解谜。</p><div class="row">${i<0?'<button class="btn" id="rdNext" type="button">开始朗读（第一队）</button>':i<ts.length?`<button class="btn" id="rdNext" type="button">${i===ts.length-1?'全部念完':'下一队：'+esc(TEAMS[ts[i+1]].n)}</button>`:''}${i>=0?'<button class="btn ghost sm" id="rdPrev" type="button">上一队</button>':''}</div></div>`})():''}
  <div class="row"><button class="btn ghost" id="prev" type="button">上一步</button><button class="btn" id="next" type="button">下一步</button>${room.end?`<button class="btn ghost sm" id="add60" type="button">倒数加 1 分钟</button>`:''}<button class="btn ghost sm" id="bigOn" type="button">大屏模式（投到电视）</button></div></div>`;
@@ -819,8 +820,15 @@ function nowTip(){if(!room)return'';const p=phase();const host=view==='host';con
  if(p==='vote')return host?'按宣读顺序点名，每队宣读人站起来念经文、说理由，大家用手机投票。':'听各队宣读，然后投给说得最好的一队（不能投自己队）。';
  if(p==='result')return host?'一起看结果和"为什么贴切"，然后按"下一步"进入下一章。':'看看哪一队得票最多，读一读"为什么贴切"。';return''}
 
+function hostTip(){const p=phase();if(p==='lobby')return'等大家扫码进来、坐到各队营地，人到齐了再按"下一步"开始第一章。';
+ if(p==='story'){const i=rdIdx(),ts=activeTeams(room);return i<0?'先念下面的"主持词"，再按"开始朗读"，请第一队站起来念剧情。':i<ts.length?'现在由'+TEAMS[ts[i]].n+'朗读。念完后按"'+(i===ts.length-1?'全部念完':'下一队')+'"。':'各队剧情都念完了，按"下一步"进入解谜。'}
+ if(p==='puzzle')return'留意"各队进度"：卡住太久的队可以给主持人提示（扣 2 星）；有暗号在你这里的队来找你时告诉他们；看到专长任务做到了就按"完成 +1"。大部分队完成后按"下一步"。';
+ if(p==='play')return'请各队商量选出代表经文。各队都显示"已确定代表牌"（或时间到）后，按"下一步"。';
+ if(p==='vote')return'照"宣读顺序"一队一队点名，请宣读人站起来念经文、说一句理由。大家投完票后按"下一步"。';
+ if(p==='result')return'带大家看结果和"为什么贴切"。'+(room.ch<5?'然后按"下一步"进入第 '+(room.ch+1)+' 章。':'然后按"下一步"进入尾声。');
+ if(p==='finale'){const n=room.lit||0;return n<KEYW.length?'请画面上写的那一队到场中央朗读经文，念完按"点亮"。':'五个词都亮了，带全场站起来齐读那句话，然后宣布伯利恒之星、分享时间。'}return''}
 function tourKey(){if(view==='home')return'home';if(!room)return'';const p=phase();
- if(view==='host')return p==='lobby'?'host':'host_'+p;const s=myInfo();if(!s)return'';
+ if(view==='host')return'';const s=myInfo();if(!s)return'';
  if(p==='puzzle'&&s.t==='hc')return'puzzle_hc';return p}
 function tourSteps(key){const T={
  home:[['#jcode','房间码','输入主持人给的 4 个英文字母房间码。扫主持人的二维码进来的话，这一格会自动填好。'],
